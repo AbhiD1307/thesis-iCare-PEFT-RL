@@ -1,0 +1,4 @@
+_base_: base.yaml
+run_name: baseline_cot
+condition: baseline
+prompting: {mode: zero_shot, reasoning: true}

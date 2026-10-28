@@ -1,0 +1,8 @@
+_base_: base.yaml
+run_name: epitome_classifier
+classifier:
+  encoder: roberta-base
+  epochs: 4
+  lr: 2.0e-5
+  batch_size: 16
+  max_length: 384

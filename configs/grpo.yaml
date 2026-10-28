@@ -1,0 +1,27 @@
+_base_: base.yaml
+run_name: grpo_epitome_safety
+condition: rft
+prompting: {mode: zero_shot}
+# init_adapter: outputs/sft_lora_r16/adapter   # uncomment for the SFT-then-RFT condition
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: all-linear
+reward:
+  # Weights for the combined reward. Every change here must be logged in docs/REWARD_DESIGN_LOG.md
+  w_empathy: 1.0
+  w_safety: 1.0
+  w_genericness: 0.5
+  w_format: 0.2              # only used when prompting.reasoning is true
+  max_words: 180             # soft length cap to discourage padding
+train:
+  lr: 5.0e-6
+  batch_size: 4
+  grad_accum: 4
+  num_generations: 4         # group size G; batch_size*grad_accum must be divisible by G
+  max_completion_length: 256
+  beta: 0.04                 # KL coefficient
+  epochs: 1
+  logging_steps: 5
+  max_steps: -1

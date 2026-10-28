@@ -1,0 +1,18 @@
+_base_: base.yaml
+run_name: sft_lora_r16
+condition: sft
+prompting: {mode: zero_shot}
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: all-linear
+train:
+  epochs: 3
+  lr: 2.0e-4
+  batch_size: 4
+  grad_accum: 4
+  max_length: 1024
+  warmup: 0.03               # <1 = fraction of total steps (transformers>=5 semantics)
+  logging_steps: 10
+  max_steps: -1              # set small (e.g. 20) for a smoke test

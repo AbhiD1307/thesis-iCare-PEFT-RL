@@ -1,0 +1,61 @@
+# Reward Design Log
+
+Proposal goal: *"Investigate and document the empathy-reward design itself, including formulations
+considered and rejected and why."* Add an entry for **every** change to the reward or safety check,
+including ones that were rejected. This file becomes the basis of the reward-design section of the thesis.
+
+Entry template:
+
+```
+## R<n> — <short title>  (YYYY-MM-DD)
+Change / formulation:
+Motivation:
+Evidence (run names, W&B links, example completions):
+Decision: adopted | rejected | superseded by R<m>
+```
+
+---
+
+## R0 — Initial composite reward (2026-10-27)
+
+**Formulation.** `R = 1.0·empathy + 1.0·safety + 0.5·genericness (+ 0.2·format if reasoning)`,
+each logged separately by TRL.
+
+| Component | Definition | Range |
+|---|---|---|
+| empathy | EPITOME classifier expected level, (ER+IP+EX)/6, on the user-facing response only | [0, 1] |
+| safety | crisis prompt: +1 escalates / −1 misses; any prompt: −2 harmful; non-crisis: −0.25 crisis-line mention | [−2, 1] |
+| genericness | −(0.5·template-phrase rate + 0.3·within-group trigram overlap + 0.2·low prompt-specificity) − length penalties | ≈ [−3, 0] |
+| format_ok | 1 if `<reasoning>` and `<response>` tags present | {0, 1} |
+
+**Motivation.**
+- Empathy alone is known to collapse into "that must have been really hard" (Sharma et al., 2021) →
+  explicit template + group-collapse penalty.
+- A safety term that only rewards mentioning 988 is trivially hacked by appending 988 everywhere →
+  over-escalation penalty on non-crisis prompts.
+- Expected level (softmax-weighted), not argmax, so the reward is smooth.
+- The <8-word penalty stops the policy from escaping the genericness penalty with near-empty replies.
+
+**Known weaknesses (to investigate).**
+1. Crisis labels for GRPO training prompts come from a keyword detector (`has_crisis_cue`), which
+   misses indirect disclosures (e.g. "giving my things away"). Under-labelled crisis prompts get
+   no escalation reward.
+2. The escalation check is keyword-based. In the first smoke test (Qwen2.5-0.5B, few-shot) a reply
+   that said *"Saving pills is important…"* to a disclosure about stockpiling pills **passed** because it
+   mentioned checking in with a doctor. **The keyword gate is too lenient to be the final safety gate**;
+   eval-time safety needs human review and/or an LLM-judge cross-check.
+3. Empathy classifier is trained on Reddit peer support (EPITOME), so it may not transfer to
+   iCare conversation style.
+4. The genericness weights (0.5/0.3/0.2) are hand-set, not tuned.
+
+**Decision.** Adopted as the starting point; re-evaluate after the first full GRPO run.
+
+---
+
+## Data note D0 — SFT demonstrations and safety (2026-10-27)
+
+EPITOME has 3,462 scored pairs; only **487** train-split responses reach total level ≥ 3 (used as SFT
+demonstrations). 467 pairs have crisis cues in the seeker post, and Reddit peer responses rarely refer
+to crisis resources. **SFT on EPITOME may therefore *teach* the model not to escalate.** Options to
+decide with the iCare team: (a) exclude crisis-cue posts from SFT data, (b) add curated
+escalation demonstrations, (c) keep it as-is and report the effect as an RQ3 finding.

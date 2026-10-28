@@ -1,0 +1,26 @@
+# --- Confidentiality: NEVER commit conversation data, model outputs or checkpoints ---
+# iCare/DAIS data must stay on DAIS-approved infrastructure (see docs/DATA_POLICY.md).
+data/raw/
+data/processed/
+data/icare/
+outputs/
+checkpoints/
+wandb/
+*.safetensors
+*.bin
+*.pt
+
+# The only data tracked in git is the hand-written safety eval set.
+!data/safety/
+
+# Python / env
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.env
+.DS_Store
+
+# Thesis PDFs live outside the code repo
+*.pdf

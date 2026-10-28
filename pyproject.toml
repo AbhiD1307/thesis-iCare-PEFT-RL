@@ -1,0 +1,35 @@
+[project]
+name = "icare-empathy-sft-vs-grpo"
+version = "0.1.0"
+description = "SFT (LoRA/QLoRA) vs. RFT (GRPO) for empathetic reasoning in UW iCare's Carebot"
+authors = [{ name = "Abhishek Deshmukh" }]
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.4",
+    "transformers>=4.46",
+    "peft>=0.13",
+    "trl>=0.14",
+    "datasets>=3.0",
+    "accelerate>=1.0",
+    "pyyaml",
+    "pandas",
+    "numpy",
+    "scikit-learn",
+    "wandb",
+]
+
+[project.optional-dependencies]
+# CUDA-only (DAIS GPU servers). QLoRA needs bitsandbytes; vllm speeds up GRPO rollouts.
+cuda = ["bitsandbytes>=0.43", "vllm"]
+dev = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

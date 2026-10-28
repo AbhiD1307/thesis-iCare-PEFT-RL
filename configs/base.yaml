@@ -1,0 +1,26 @@
+# Shared settings. Every experiment config sets `_base_: base.yaml` and overrides what it needs.
+# The same base model must be used across ALL conditions (baseline / SFT / RFT / SFT+RFT).
+seed: 42
+model:
+  # Local smoke tests (Mac M4, 16 GB): a small instruct model.
+  # On DAIS GPUs override with e.g. meta-llama/Llama-2-7b-chat-hf (iCare's prior backend)
+  # or whichever model the iCare team confirms.
+  name_or_path: Qwen/Qwen2.5-0.5B-Instruct
+  dtype: bfloat16
+  load_in_4bit: false        # true = QLoRA (CUDA + bitsandbytes only)
+data:
+  processed_dir: data/processed/epitome   # produced by scripts/prepare_epitome.py
+  safety_eval: data/safety/crisis_scenarios.jsonl
+prompting:
+  bot: carebot               # carebot | coachbot
+  reasoning: false           # true = model writes <reasoning>…</reasoning> before <response>
+generation:
+  max_new_tokens: 256
+  temperature: 0.7
+  top_p: 0.9
+empathy_classifier:
+  path: outputs/epitome_classifier   # produced by icare_ft.rewards.train_classifier
+tracking:
+  report_to: none            # set to wandb on DAIS (inside DAIS's workspace)
+  project: icare-sft-vs-rft
+output_root: outputs
