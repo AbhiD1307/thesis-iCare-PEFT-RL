@@ -1,4 +1,4 @@
-PY := .venv/bin/python
+PY := PYTHONPATH=src .venv/bin/python
 MODEL ?=                      # e.g. make baseline MODEL=meta-llama/Llama-2-7b-chat-hf
 SET := $(if $(strip $(MODEL)),model.name_or_path=$(strip $(MODEL)),)
 

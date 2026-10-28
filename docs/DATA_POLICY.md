@@ -17,6 +17,10 @@ personal devices, and deleted upon project completion or departure from the grou
    files and schema as `data/epitome.py` (`sft_*.jsonl`, `prompts_*.jsonl`), then point
    `data.processed_dir` at it. No other code needs to change.
 6. Delete local copies of DAIS-derived artifacts when the project ends.
+7. **Cloud sync counts as copying.** The current development checkout is in `~/Documents`, which is
+   synced to iCloud, so anything placed in it is uploaded to Apple's servers. That is acceptable for
+   public EPITOME data only. Never put iCare data, iCare generations or iCare-trained adapters in an
+   iCloud/Dropbox/OneDrive-synced folder. Work with them on DAIS infrastructure.
 
 ## Public datasets used
 - EPITOME Reddit corpus, Sharma et al. (2020), https://github.com/behavioral-data/Empathy-Mental-Health
