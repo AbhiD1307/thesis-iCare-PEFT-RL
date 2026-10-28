@@ -1,4 +1,4 @@
-# icare-empathy-sft-vs-grpo
+# iCare-PEFT-RL
 
 **Parameter-Efficient Fine-Tuning of an LLM for Domain-Specific Reasoning:
 Comparing LoRA/QLoRA SFT and GRPO RFT for Empathetic Reasoning in UW's iCare Mental Health Chatbots**

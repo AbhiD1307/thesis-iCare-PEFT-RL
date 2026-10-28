@@ -1,5 +1,5 @@
 [project]
-name = "icare-empathy-sft-vs-grpo"
+name = "icare-peft-rl"
 version = "0.1.0"
 description = "SFT (LoRA/QLoRA) vs. RFT (GRPO) for empathetic reasoning in UW iCare's Carebot"
 authors = [{ name = "Abhishek Deshmukh" }]
