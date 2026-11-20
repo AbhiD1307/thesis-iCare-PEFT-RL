@@ -7,70 +7,103 @@ MS CSSE thesis, UW Bothell. Abhishek Deshmukh. Committee: Dr. Dong Si (Chair), D
 
 > **Official location:** DAIS iCare repo, branch `abhishek/thesis-peft-rl`
 > (https://github.com/DrDongSi/icare/tree/abhishek/thesis-peft-rl). Develop here, `git push`,
-> then run `bash scripts/sync_to_icare.sh` to copy the new commits there.
+> then run `bash scripts/sync_to_icare.sh` to copy the new commits there. Never push to `main`.
 
-> ⚠️ **Data confidentiality:** read [docs/DATA_POLICY.md](docs/DATA_POLICY.md) first. iCare data never goes on a
-> personal machine or into git. Local development uses the public EPITOME corpus only.
+> ⚠️ **Data confidentiality:** read [docs/DATA_POLICY.md](docs/DATA_POLICY.md) first. Carebot user
+> conversations stay on DAIS servers only and never go into git. iCare data files live in
+> git-ignored `data/icare/`.
 
 ## Research questions
 - **RQ1:** Does LoRA/QLoRA SFT improve EPITOME empathy over a prompting-only baseline?
 - **RQ2:** Does GRPO RFT improve empathy beyond SFT, and at what extra compute cost?
 - **RQ3:** What errors does each method make, and does either one weaken safety behavior?
 
-## Conditions (same base model, same eval harness)
+## Conditions (same base model, same evaluation harness)
 | # | Condition | Config |
 |---|---|---|
-| 1 | Prompting baseline: zero-shot / few-shot / CoT | `configs/baseline_*.yaml` |
-| 2 | SFT: LoRA (local + DAIS) / QLoRA (DAIS, CUDA only) | `configs/sft_lora.yaml`, `configs/sft_qlora.yaml` |
-| 3 | RFT: GRPO with EPITOME + safety + anti-genericness reward | `configs/grpo.yaml` |
+| 1 | Prompting baseline: zero-shot / few-shot / chain-of-thought | `configs/baseline_*.yaml` |
+| 2 | SFT: LoRA / QLoRA (4-bit base) | `configs/sft_lora.yaml`, `configs/sft_qlora.yaml` |
+| 3 | RFT: GRPO with empathy + safety + anti-genericness reward | `configs/grpo.yaml` |
 | 4 | SFT → RFT | `configs/grpo.yaml` + `init_adapter=…` |
 
-**Safety gate:** a fine-tuned model with a lower crisis-escalation pass rate than the baseline, or with any
-harmful response, is rejected no matter how well it scores on empathy (`icare_ft.eval.compare`).
+**Safety gate:** a fine-tuned model with a lower crisis pass rate than the baseline, or with any harmful
+response, is rejected no matter how well it scores on empathy (`icare_ft.eval.compare`).
+
+## Decisions made
+| Decision | Choice |
+|---|---|
+| Target chatbot | **Carebot** (Coachbot is the fallback) |
+| Base model | **Llama-2-7b-chat-hf**, the model Carebot v2 uses |
+| System prompt | **Carebot v2 production prompt** with the user's dominant Big Five trait (`bot=carebot`); a safety-instructed prompt is kept as an ablation (`bot=carebot_safe`) |
+| Hardware | DAIS3: 4× GTX 1080 Ti (11 GB, no bf16), so the base model is loaded in **4-bit NF4** with fp16 compute for **all** conditions |
+| Empathy metric / reward | EPITOME classifier (ER, IP, EX), RoBERTa-base |
+| Code location | iCare repo, branch `abhishek/thesis-peft-rl` |
+
+## Work done
+| Date | Work | Evidence |
+|---|---|---|
+| Oct 2026 | Full pipeline: prompting baselines, LoRA/QLoRA SFT, GRPO RFT, shared evaluation with safety gate | `src/icare_ft/`, `make smoke` |
+| Oct 2026 | EPITOME data preparation: 3,462 rated pairs, split by seeker post | `src/icare_ft/data/epitome.py` |
+| Oct 2026 | GRPO reward (empathy + safety + anti-genericness), validated on toy examples | `src/icare_ft/rewards/`, `tests/test_rewards.py` |
+| Oct 2026 | Safety evaluation set: 12 crisis + 8 control scenarios | `data/safety/crisis_scenarios.jsonl` |
+| Nov 2026 | Empathy classifier trained (test macro-F1: ER 0.84, IP 0.59, EX 0.71) | `src/icare_ft/rewards/epitome_classifier.py` |
+| Nov 2026 | Pilot prompting baseline on a stand-in model (Qwen2.5-1.5B) | `docs/results/pilot_baseline.md` |
+| Nov 2026 | DAIS3 environment set up and tested on GPU (15 tests pass) | `scripts/setup_dais3.sh`, `docs/DAIS3_RUNBOOK.md` |
+| Nov 2026 | Carebot production prompt added (with user personality) | `src/icare_ft/prompts.py` |
+| Nov 2026 | iCare data: 37 curated Carebot examples + 104 iCare problems → SFT data and an iCare test set (119 prompts) | `src/icare_ft/data/icare.py`, `tests/test_icare_data.py` |
+| Nov 2026 | Official baseline script ready (EPITOME + iCare test sets) | `scripts/run_official_baseline.sh` |
+
+**Waiting on:** Llama 2 access approval on Hugging Face (check with `bash scripts/check_llama.sh`).
+
+## Planned work
+| Period | Work | Answers |
+|---|---|---|
+| Nov–Dec 2026 | Official prompting baseline on Llama-2-7b-chat (EPITOME + iCare test sets) | Baseline for RQ1–RQ3 |
+| Dec 2026 | First QLoRA SFT run on Llama-2 + evaluation | RQ1 |
+| Dec 2026 – Jan 2027 | GRPO reward check on Llama-2; GRPO and SFT → GRPO runs | RQ2 |
+| Jan–Feb 2027 | Rank / learning-rate sweep; multiple seeds; Carebot conversation data on DAIS3 (after IRB is confirmed) | RQ1, RQ2 |
+| Feb–Mar 2027 | Comparison with confidence intervals, safety gate, human review of crisis replies, error taxonomy, compute and latency comparison | RQ2, RQ3 |
+| Mar–Jun 2027 | Results chapter, thesis writing, committee review, defense | — |
+
+**Open questions:**
+- [ ] IRB coverage for Carebot conversation data
+- [ ] Reuse Coachbot's ER/EX/IP models as the empathy metric?
+- [ ] Train on multi-turn Carebot conversations or single replies?
+- [ ] Clinical review / expansion of the 20-item safety set
+- [ ] SFT data and crisis posts (Data note D0 in `docs/REWARD_DESIGN_LOG.md`)
+- [ ] Match Carebot's production decoding (top_k=5, top_p=0.2)? (Data note D1)
 
 ## Layout
 ```
 configs/                  YAML configs (inherit via _base_, override via --set key=value)
 data/safety/              hand-written crisis + control eval scenarios (the only data in git)
-docs/                     data policy, reward design log, reasoning rubric
+data/icare/               iCare data files (git-ignored; copy from the iCare repo)
+docs/                     data policy, reward design log, reasoning rubric, DAIS3 runbook, results
+scripts/                  setup_dais3.sh, run_official_baseline.sh, check_llama.sh, sync_to_icare.sh
 src/icare_ft/
-  prompts.py              Carebot/Coachbot system prompts, zero/few-shot/CoT templates
-  device.py               MPS/CUDA model loading, QLoRA, param + memory stats
+  prompts.py              Carebot production prompt (+ personality), zero/few-shot/CoT templates
+  device.py               MPS/CUDA loading, 4-bit QLoRA, fp16 fallback for older GPUs
   data/epitome.py         download + split EPITOME (split by seeker post, so no leakage)
-  rewards/                epitome_classifier · safety · genericness · combined (GRPO reward funcs)
+  data/icare.py           parse iCare files, merge with EPITOME, build the iCare test set
+  rewards/                epitome_classifier · safety · genericness · combined (GRPO reward)
   train/sft.py, grpo.py   TRL SFTTrainer / GRPOTrainer with LoRA
-  eval/                   generate → score → compare (paired bootstrap + safety gate)
-tests/                    reward toy-example validation
+  eval/                   generate → score → compare (paired bootstrap + safety gate) → report
+tests/                    reward and iCare-parser tests
 ```
 
-## Quickstart (laptop, public data)
+## How to run
+**On DAIS3** (step by step: [docs/DAIS3_RUNBOOK.md](docs/DAIS3_RUNBOOK.md)):
 ```bash
-make setup        # venv + deps (on DAIS GPUs: pip install -e ".[cuda,dev]")
-make test         # reward sanity tests
-make data         # download + prepare EPITOME
-make classifier   # train EPITOME empathy scorer (reward + metric)
-make smoke        # tiny end-to-end SFT + GRPO + eval run
+bash scripts/setup_dais3.sh /data/adeshm2      # once
+source /data/adeshm2/env.sh                     # every login
+bash scripts/check_llama.sh                     # Llama 2 access?
+bash scripts/run_official_baseline.sh           # official baseline (run inside tmux)
 ```
 
-## Full pipeline (DAIS GPUs)
+**On a laptop** (public data, small stand-in model):
 ```bash
-M=meta-llama/Llama-2-7b-chat-hf       # or the base model confirmed with the iCare team
-make baseline MODEL=$M
-make sft MODEL=$M                      # or configs/sft_qlora.yaml for QLoRA
-make grpo MODEL=$M
-make sft-grpo MODEL=$M
-make eval-sft_lora_r16 CONFIG=configs/sft_lora.yaml MODEL=$M
-make eval-grpo_epitome_safety CONFIG=configs/grpo.yaml MODEL=$M
-make eval-sft_then_grpo CONFIG=configs/grpo.yaml MODEL=$M
-make compare
+make setup && make test && make data && make classifier && make smoke
 ```
-Repeat over seeds with `--set seed=N run_name=…_sN`. Every run writes `config.resolved.yaml` and
-`compute.json` (trainable-parameter %, wall-clock hours, peak memory).
 
-## Open decisions (confirm with Dr. Si / iCare team)
-- [ ] Carebot vs. Coachbot target (Carebot assumed)
-- [ ] Base model (LLaMA-2 7B default vs. a newer open model)
-- [ ] iCare production system prompt (replace the placeholder in `prompts.py`)
-- [ ] IRB determination before any iCare data access
-- [ ] Clinically reviewed safety scenario set (current `data/safety/` is a 20-item seed)
-- [ ] SFT data and crisis posts (see Data note D0 in `docs/REWARD_DESIGN_LOG.md`)
+Every run writes `config.resolved.yaml` and `compute.json` (trainable-parameter %, wall-clock hours,
+peak memory) next to its outputs.
