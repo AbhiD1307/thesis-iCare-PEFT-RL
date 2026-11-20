@@ -8,8 +8,9 @@ export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0}   # one 11 GB GTX 1080 Ti
 # Llama-2-7b in fp16 (~13.5 GB) does not fit an 11 GB card, so the base model is loaded in 4-bit NF4.
 # All conditions (baseline, QLoRA SFT, GRPO) use the same 4-bit base so they stay comparable.
 MODEL_SET="model.name_or_path=$MODEL model.load_in_4bit=true model.dtype=float16"
-python -c "from huggingface_hub import model_info; model_info('$MODEL')" \
-  || { echo "No access to $MODEL - request it on huggingface.co and run huggingface-cli login"; exit 1; }
+# model_info() succeeds even without gated access, so fetch a real file to test access.
+python -c "from huggingface_hub import hf_hub_download; hf_hub_download('$MODEL', 'config.json')" >/dev/null 2>&1 \
+  || { echo "No download access to $MODEL yet: request it at https://huggingface.co/$MODEL (approval can take a while), then re-run."; exit 1; }
 
 python -m icare_ft.data.epitome --config configs/base.yaml
 grep -q '"test"' outputs/epitome_classifier/meta.json 2>/dev/null || \
