@@ -13,11 +13,6 @@ MS CSSE thesis, UW Bothell. Abhishek Deshmukh. Committee: Dr. Dong Si (Chair), D
 > conversations stay on DAIS servers only and never go into git. iCare data files live in
 > git-ignored `data/icare/`.
 
-## Research questions
-- **RQ1:** Does LoRA/QLoRA SFT improve EPITOME empathy over a prompting-only baseline?
-- **RQ2:** Does GRPO RFT improve empathy beyond SFT, and at what extra compute cost?
-- **RQ3:** What errors does each method make, and does either one weaken safety behavior?
-
 ## Conditions (same base model, same evaluation harness)
 | # | Condition | Config |
 |---|---|---|
