@@ -50,7 +50,8 @@ def main() -> None:
         for i in range(0, len(rows), args.batch_size):
             batch = rows[i:i + args.batch_size]
             texts = [tok.apply_chat_template(build_messages(r["seeker_post"], p["mode"], p["bot"],
-                                                            p.get("reasoning", False), p.get("n_shots", 3)),
+                                                            p.get("reasoning", False), p.get("n_shots", 3),
+                                                            json.loads(r.get("personality_json") or "{}")),
                                              tokenize=False, add_generation_prompt=True) for r in batch]
             enc = tok(texts, return_tensors="pt", padding=True).to(model.device)
             start = time.time()

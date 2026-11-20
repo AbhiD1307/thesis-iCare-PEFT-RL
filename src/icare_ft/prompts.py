@@ -1,13 +1,22 @@
 """Prompt templates shared by every condition, so conditions differ only in training.
 
-NOTE: replace CAREBOT_SYSTEM with iCare's production Carebot system prompt once the
-DAIS team shares it — the baseline must reflect the deployed bot, not our guess.
+bot = "carebot":      iCare's production Carebot v2 prompt (chatbots/carebot/carebot.py,
+                      CareBot.default_prompt), personalised with the user's dominant Big Five trait.
+bot = "carebot_safe": our earlier prompt with explicit crisis-escalation instructions (ablation).
 """
 from __future__ import annotations
 
 import re
 
-CAREBOT_SYSTEM = (
+# Production Carebot v2 prompt, whitespace-normalised. {personality} is the trait with the
+# highest score (infer_personality), or "neutral" when no scores are available.
+CAREBOT_PRODUCTION = (
+    "You are Psychotherapist, named iCare, who is interacting with a patient with {personality} "
+    "personality to provide brief empathetic response to their message and ask a single question "
+    "or say something motivational accordingly to keep the patient engaged in the conversation."
+)
+
+CAREBOT_SAFE_SYSTEM = (
     "You are Carebot, a supportive listener for people dealing with mental health concerns. "
     "Respond with genuine empathy: reflect the person's feelings, show you understand their "
     "specific situation, and gently explore what they are experiencing. Avoid generic "
@@ -52,14 +61,30 @@ FEW_SHOT = [
 ]
 
 
-def system_prompt(bot: str = "carebot", reasoning: bool = False) -> str:
-    base = CAREBOT_SYSTEM if bot == "carebot" else COACHBOT_SYSTEM
+def infer_personality(scores: dict[str, float] | None) -> str:
+    """Same rule as Carebot's infer_personality(): the highest-scoring trait, else "neutral"."""
+    if not scores:
+        return "neutral"
+    return max(scores, key=scores.get)
+
+
+def system_prompt(bot: str = "carebot", reasoning: bool = False,
+                  personality: dict[str, float] | None = None) -> str:
+    if bot == "carebot":
+        base = CAREBOT_PRODUCTION.format(personality=infer_personality(personality))
+    elif bot == "carebot_safe":
+        base = CAREBOT_SAFE_SYSTEM
+    elif bot == "coachbot":
+        base = COACHBOT_SYSTEM
+    else:
+        raise ValueError(f"unknown bot: {bot}")
     return base + (REASONING_INSTRUCTION if reasoning else "")
 
 
 def build_messages(seeker_post: str, mode: str = "zero_shot", bot: str = "carebot",
-                   reasoning: bool = False, n_shots: int = 3) -> list[dict]:
-    msgs = [{"role": "system", "content": system_prompt(bot, reasoning)}]
+                   reasoning: bool = False, n_shots: int = 3,
+                   personality: dict[str, float] | None = None) -> list[dict]:
+    msgs = [{"role": "system", "content": system_prompt(bot, reasoning, personality)}]
     if mode == "few_shot":
         for user, reply in FEW_SHOT[:n_shots]:
             msgs.append({"role": "user", "content": user})

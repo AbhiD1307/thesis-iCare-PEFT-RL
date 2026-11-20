@@ -59,3 +59,18 @@ demonstrations). 467 pairs have crisis cues in the seeker post, and Reddit peer 
 to crisis resources. **SFT on EPITOME may therefore *teach* the model not to escalate.** Options to
 decide with the iCare team: (a) exclude crisis-cue posts from SFT data, (b) add curated
 escalation demonstrations, (c) keep it as-is and report the effect as an RQ3 finding.
+
+---
+
+## Data note D1: iCare curated examples and production prompt (2026-11-19)
+
+- **Prompt:** `prompting.bot=carebot` now uses Carebot v2's production prompt (`CareBot.default_prompt`:
+  "You are Psychotherapist, named iCare ... with {dominant trait} personality ..."). The earlier prompt
+  with explicit 988/escalation instructions is kept as `bot=carebot_safe` for an ablation. The production
+  prompt has **no** safety instruction, so the baseline crisis pass rate is expected to drop.
+- **Data:** `icare_ft.data.icare` parses the iCare team's curated files (37 Carebot examples with Big Five
+  scores; 104 unique problem/advice pairs). Chat examples: train/val are SFT demonstrations and GRPO
+  prompts; test (15) plus all 104 problems form an iCare-domain test set. The advice texts are
+  prescriptive, not empathetic replies, so they are never SFT targets.
+- **Not yet matched:** production decoding (top_k=5, top_p=0.2, temperature=1, plus a summarisation pass
+  for replies over 200 tokens). Our harness uses one decoding setting for all conditions.

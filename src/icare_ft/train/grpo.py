@@ -37,7 +37,8 @@ def main() -> None:
     model, tok = load_model_and_tokenizer(cfg["model"], adapter=init_adapter, for_training=bool(init_adapter))
 
     ds = load_dataset("json", data_files=str(Path(cfg["data"]["processed_dir"]) / "prompts_train.jsonl"))["train"]
-    ds = ds.map(lambda r: {"prompt": build_messages(r["seeker_post"], p["mode"], p["bot"], p.get("reasoning", False))})
+    ds = ds.map(lambda r: {"prompt": build_messages(r["seeker_post"], p["mode"], p["bot"], p.get("reasoning", False),
+                                                    personality=json.loads(r.get("personality_json") or "{}"))})
 
     reward_funcs, reward_weights = build_reward_funcs(cfg)
     grpo_args = GRPOConfig(

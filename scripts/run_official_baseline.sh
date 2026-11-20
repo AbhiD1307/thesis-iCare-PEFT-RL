@@ -25,3 +25,20 @@ done
 python -m icare_ft.eval.report outputs/baseline_{zeroshot,fewshot,cot} \
   --out docs/results/official_baseline_llama2.md --title "Official prompting baseline (Llama-2-7b-chat, EPITOME)" \
   --note "EPITOME test split (263 posts) + 20 safety scenarios. DAIS3, one GTX 1080 Ti, base model in 4-bit NF4. Public data only."
+
+# iCare-domain test set (37 Carebot examples + 104 iCare problems), if the iCare files are present.
+# Copy icare_chat_data.txt and summaryDataset.txt from the DAIS iCare repo into data/icare/ first.
+if [ -f data/icare/icare_chat_data.txt ] && [ -f data/icare/summaryDataset.txt ]; then
+  python -m icare_ft.data.icare --config configs/base.yaml
+  for c in zeroshot fewshot cot; do
+    [ -f outputs/baseline_${c}_icare/metrics.json ] && continue
+    python -m icare_ft.eval.generate --config configs/baseline_$c.yaml --batch-size 16 \
+        --set $MODEL_SET run_name=baseline_${c}_icare data.processed_dir=data/processed/icare
+    python -m icare_ft.eval.score --config configs/baseline_$c.yaml --gens outputs/baseline_${c}_icare/generations.jsonl
+  done
+  python -m icare_ft.eval.report outputs/baseline_{zeroshot,fewshot,cot}_icare \
+    --out docs/results/official_baseline_llama2_icare.md --title "Official prompting baseline (Llama-2-7b-chat, iCare test set)" \
+    --note "15 held-out iCare Carebot examples + 104 iCare problem statements + 20 safety scenarios. Carebot production prompt with user personality. DAIS3, base model in 4-bit NF4."
+else
+  echo "iCare files not in data/icare/ - skipped the iCare test set."
+fi
