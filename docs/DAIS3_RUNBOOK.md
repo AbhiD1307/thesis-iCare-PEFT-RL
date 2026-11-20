@@ -1,0 +1,73 @@
+# DAIS3 Runbook: Official Baseline (Llama-2-7b-chat)
+
+Run each command one at a time: type it, press **Enter**, wait for it to finish.
+Never paste passwords or tokens into chats or files.
+
+## 0. Before you start
+- Llama 2 access must say **ACCEPTED** at https://huggingface.co/settings/gated-repos
+- Off campus? Turn on **Husky OnNet** (UW VPN).
+
+## 1. Open a new terminal and log in
+On the Mac: open the **Terminal** app.
+```bash
+ssh adeshm2@dais3.uwb.edu
+```
+Enter your UW NetID password (nothing shows while typing).
+
+## 2. Load your environment
+```bash
+source /data/adeshm2/env.sh
+```
+Do this **every time** you log in.
+
+## 3. Open a safe window (tmux)
+```bash
+tmux new -s baseline
+```
+A green bar appears at the bottom.
+If it says `duplicate session`, use `tmux attach -t baseline` instead.
+
+## 4. Inside tmux: start the baseline
+```bash
+source /data/adeshm2/env.sh
+```
+```bash
+cd /data/adeshm2/thesis-iCare-PEFT-RL
+```
+```bash
+git pull
+```
+(Username `AbhiD1307`, password = your GitHub token.)
+```bash
+bash scripts/run_official_baseline.sh 2>&1 | tee /data/adeshm2/baseline.log
+```
+It downloads Llama-2 (~13 GB) and then generates answers. Takes a few hours.
+**Do not press Ctrl + C.**
+
+## 5. Leave it running
+Press **Ctrl + B**, let go, then press **D**. You can now close the laptop.
+
+## 6. Check later
+```bash
+ssh adeshm2@dais3.uwb.edu
+source /data/adeshm2/env.sh
+tail -5 /data/adeshm2/baseline.log
+```
+Watch live: `tmux attach -t baseline` (leave again with Ctrl + B, then D).
+Check the GPU: `nvidia-smi`
+
+## 7. When it finishes
+Results table:
+```bash
+cat /data/adeshm2/thesis-iCare-PEFT-RL/docs/results/official_baseline_llama2.md
+```
+Send that table to Claude (public EPITOME data only, safe to share).
+
+## Common problems
+| Message | Fix |
+|---|---|
+| `403 ... not in the authorized list` / `No download access` | Llama 2 access not approved yet; wait for ACCEPTED |
+| `No space left on device` | Run step 2 (`source /data/adeshm2/env.sh`) first |
+| `sessions should be nested with care` | You are already inside tmux; skip step 3 |
+| `no sessions` on `tmux attach` | Nothing running; start again from step 3 |
+| `Connection timed out` on ssh | Turn on Husky OnNet (VPN) |
