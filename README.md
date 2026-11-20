@@ -51,14 +51,14 @@ response, is rejected no matter how well it scores on empathy (`icare_ft.eval.co
 **Waiting on:** Llama 2 access approval on Hugging Face (check with `bash scripts/check_llama.sh`).
 
 ## Planned work
-| Period | Work | Answers |
-|---|---|---|
-| Nov–Dec 2026 | Official prompting baseline on Llama-2-7b-chat (EPITOME + iCare test sets) | Baseline for RQ1–RQ3 |
-| Dec 2026 | First QLoRA SFT run on Llama-2 + evaluation | RQ1 |
-| Dec 2026 – Jan 2027 | GRPO reward check on Llama-2; GRPO and SFT → GRPO runs | RQ2 |
-| Jan–Feb 2027 | Rank / learning-rate sweep; multiple seeds; Carebot conversation data on DAIS3 (after IRB is confirmed) | RQ1, RQ2 |
-| Feb–Mar 2027 | Comparison with confidence intervals, safety gate, human review of crisis replies, error taxonomy, compute and latency comparison | RQ2, RQ3 |
-| Mar–Jun 2027 | Results chapter, thesis writing, committee review, defense | — |
+| Period | Work |
+|---|---|
+| Nov–Dec 2026 | Official prompting baseline on Llama-2-7b-chat (EPITOME + iCare test sets) |
+| Dec 2026 | First QLoRA SFT run on Llama-2 + evaluation |
+| Dec 2026 – Jan 2027 | GRPO reward check on Llama-2; GRPO and SFT → GRPO runs |
+| Jan–Feb 2027 | Rank / learning-rate sweep; multiple seeds; Carebot conversation data on DAIS3 (after IRB is confirmed) |
+| Feb–Mar 2027 | Comparison with confidence intervals, safety gate, human review of crisis replies, error taxonomy, compute and latency comparison |
+| Mar–Jun 2027 | Results chapter, thesis writing, committee review, defense |
 
 **Open questions:**
 - [ ] IRB coverage for Carebot conversation data
