@@ -12,11 +12,25 @@ def best_device() -> str:
     return "cpu"
 
 
+def cuda_has_bf16() -> bool:
+    # Native bf16 needs Ampere (compute capability 8.x) or newer; DAIS3's GTX 1080 Ti is Pascal (6.1).
+    return torch.cuda.is_available() and torch.cuda.get_device_capability()[0] >= 8
+
+
 def torch_dtype(name: str):
     dtype = {"bfloat16": torch.bfloat16, "float16": torch.float16, "float32": torch.float32}[name]
     if best_device() == "cpu" and dtype != torch.float32:
         return torch.float32
+    if best_device() == "cuda" and dtype == torch.bfloat16 and not cuda_has_bf16():
+        return torch.float16
     return dtype
+
+
+def mixed_precision_flags() -> dict:
+    """bf16/fp16 kwargs for TrainingArguments that match the GPU."""
+    if best_device() != "cuda":
+        return {"bf16": False, "fp16": False}
+    return {"bf16": cuda_has_bf16(), "fp16": not cuda_has_bf16()}
 
 
 def load_model_and_tokenizer(model_cfg: dict, adapter: str | None = None, for_training: bool = False):
@@ -31,8 +45,9 @@ def load_model_and_tokenizer(model_cfg: dict, adapter: str | None = None, for_tr
 
         kwargs["quantization_config"] = BitsAndBytesConfig(
             load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True,
-            bnb_4bit_compute_dtype=torch.bfloat16)
-        kwargs["device_map"] = "auto"
+            bnb_4bit_compute_dtype=kwargs["dtype"])
+        # One process = one GPU; pick which with CUDA_VISIBLE_DEVICES.
+        kwargs["device_map"] = {"": torch.cuda.current_device()}
 
     tok = AutoTokenizer.from_pretrained(model_cfg["name_or_path"])
     if tok.pad_token is None:

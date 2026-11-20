@@ -27,6 +27,25 @@ ENV
 echo "== Wrote $WORK/env.sh  (run: source $WORK/env.sh  in every new shell)"
 
 source "$WORK/env.sh"
-python -c "import torch;print('torch',torch.__version__,'cuda',torch.cuda.is_available(),torch.cuda.device_count(),'GPU(s)')"
+# Newer PyTorch wheels may drop older GPUs (DAIS3 = GTX 1080 Ti, sm_61). Check, and fall back to the CUDA 12.6 build.
+gpu_ok() {
+  python - <<'PY'
+import torch, sys
+cap = torch.cuda.get_device_capability(0)
+arch = f"sm_{cap[0]}{cap[1]}"
+ok = arch in torch.cuda.get_arch_list()
+print("torch", torch.__version__, "| GPU", torch.cuda.get_device_name(0), arch, "| supported:", ok)
+if ok:
+    x = torch.randn(256, 256, device="cuda", dtype=torch.float16); (x @ x).sum().item()
+    print("GPU matmul OK")
+sys.exit(0 if ok else 1)
+PY
+}
+if ! gpu_ok; then
+  echo "== Installing a PyTorch build that supports this GPU (cu126)"
+  pip install -q --force-reinstall "torch" --index-url https://download.pytorch.org/whl/cu126
+  gpu_ok || { echo "PyTorch still does not support this GPU - ask me which torch version to pin"; exit 1; }
+fi
+python -c "import bitsandbytes as b; print('bitsandbytes', b.__version__)"
 python -m pytest -q
 echo "== Next: huggingface-cli login   (needs approved Llama 2 access), then scripts/run_official_baseline.sh"

@@ -19,8 +19,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# CUDA-only (DAIS GPU servers). QLoRA needs bitsandbytes; vllm speeds up GRPO rollouts.
-cuda = ["bitsandbytes>=0.43", "vllm"]
+# CUDA-only (DAIS GPU servers). QLoRA needs bitsandbytes.
+cuda = ["bitsandbytes>=0.43"]
+# vLLM speeds up GRPO rollouts but needs compute capability >= 7.0 (not DAIS3's GTX 1080 Ti).
+vllm = ["vllm"]
 dev = ["pytest"]
 
 [build-system]

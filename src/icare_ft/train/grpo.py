@@ -17,7 +17,8 @@ from peft import LoraConfig
 from trl import GRPOConfig, GRPOTrainer
 
 from icare_ft.config import add_common_args, load_config, run_dir, save_config, set_seed
-from icare_ft.device import best_device, load_model_and_tokenizer, peak_memory_gb, trainable_param_stats
+from icare_ft.device import (best_device, load_model_and_tokenizer, mixed_precision_flags, peak_memory_gb,
+                             trainable_param_stats)
 from icare_ft.prompts import build_messages
 from icare_ft.rewards.combined import build_reward_funcs
 
@@ -55,7 +56,7 @@ def main() -> None:
         logging_steps=t["logging_steps"],
         log_completions=True,
         save_strategy="no",
-        bf16=best_device() == "cuda",
+        **mixed_precision_flags(),
         gradient_checkpointing=best_device() == "cuda",
         report_to=cfg["tracking"]["report_to"],
         run_name=cfg["run_name"],
