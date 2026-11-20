@@ -27,25 +27,27 @@ ENV
 echo "== Wrote $WORK/env.sh  (run: source $WORK/env.sh  in every new shell)"
 
 source "$WORK/env.sh"
-# Newer PyTorch wheels may drop older GPUs (DAIS3 = GTX 1080 Ti, sm_61). Check, and fall back to the CUDA 12.6 build.
+# Newer PyTorch wheels target newer drivers/GPUs. DAIS3: driver CUDA 12.9, GTX 1080 Ti (sm_61).
+# Test with a real GPU op (an sm_60 build also runs on sm_61), and fall back to older wheels if needed.
 gpu_ok() {
-  python - <<'PY'
-import torch, sys
-cap = torch.cuda.get_device_capability(0)
-arch = f"sm_{cap[0]}{cap[1]}"
-ok = arch in torch.cuda.get_arch_list()
-print("torch", torch.__version__, "| GPU", torch.cuda.get_device_name(0), arch, "| supported:", ok)
-if ok:
-    x = torch.randn(256, 256, device="cuda", dtype=torch.float16); (x @ x).sum().item()
-    print("GPU matmul OK")
-sys.exit(0 if ok else 1)
+  python - <<'PY' 2>&1 | tail -3
+import torch
+print("torch", torch.__version__, "| archs", torch.cuda.get_arch_list())
+x = torch.randn(256, 256, device="cuda", dtype=torch.float16)
+print("GPU matmul OK on", torch.cuda.get_device_name(0), float((x @ x).sum()))
 PY
+  python -c "import torch; x=torch.ones(8,8,device='cuda',dtype=torch.float16); (x@x).sum().item()" 2>/dev/null
 }
 if ! gpu_ok; then
-  echo "== Installing a PyTorch build that supports this GPU (cu126)"
-  pip install -q --force-reinstall "torch" --index-url https://download.pytorch.org/whl/cu126
-  gpu_ok || { echo "PyTorch still does not support this GPU - ask me which torch version to pin"; exit 1; }
+  for spec in "torch|cu126" "torch==2.8.0|cu126" "torch==2.7.1|cu126" "torch==2.7.1|cu118"; do
+    pkg=${spec%|*}; idx=${spec#*|}
+    echo "== Trying $pkg ($idx)"
+    pip install -q --force-reinstall --no-deps "$pkg" --index-url "https://download.pytorch.org/whl/$idx" || continue
+    if gpu_ok; then echo "== Using $pkg ($idx)"; break; fi
+  done
+  gpu_ok >/dev/null || { echo "No PyTorch build worked on this GPU - paste this output to Claude"; exit 1; }
 fi
+python -c "import transformers, peft, trl; print('transformers', transformers.__version__, '| peft', peft.__version__, '| trl', trl.__version__)"
 python -c "import bitsandbytes as b; print('bitsandbytes', b.__version__)"
 python -m pytest -q
 echo "== Next: huggingface-cli login   (needs approved Llama 2 access), then scripts/run_official_baseline.sh"
