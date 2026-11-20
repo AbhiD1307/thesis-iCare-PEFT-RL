@@ -17,12 +17,14 @@ source "$WORK/venv-icare/bin/activate"
 pip install -q --upgrade pip
 pip install -q -e ".[cuda,dev]"
 
-mkdir -p "$WORK/hf_cache" "$WORK/outputs"
+mkdir -p "$WORK/hf_cache" "$WORK/outputs" "$WORK/tmp"
 ln -sfn "$WORK/outputs" "$REPO/outputs"   # outputs/ stays on the DAIS data disk
 cat > "$WORK/env.sh" <<ENV
 source "$WORK/venv-icare/bin/activate"
 export HF_HOME="$WORK/hf_cache"
 export PYTHONPATH="$REPO/src"
+# DAIS3 /tmp is shared and can fill up; keep temp files (pip, tmux, HF) on the data disk.
+export TMPDIR="$WORK/tmp" TMUX_TMPDIR="$WORK/tmp"
 ENV
 echo "== Wrote $WORK/env.sh  (run: source $WORK/env.sh  in every new shell)"
 
