@@ -24,3 +24,6 @@ __pycache__/
 
 # Thesis PDFs live outside the code repo
 *.pdf
+
+# PyTorch compile cache (created on DAIS3)
+torchinductor_*/
