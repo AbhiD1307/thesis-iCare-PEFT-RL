@@ -5,8 +5,8 @@ Comparing LoRA/QLoRA SFT and GRPO RFT for Empathetic Reasoning in UW's iCare Men
 
 MS CSSE thesis, UW Bothell. Abhishek Deshmukh. Committee: Dr. Dong Si (Chair), Dr. Kaylea Champion, Dr. Annuska Zolyomi.
 
-> **Official location:** DAIS iCare repo, branch `abhishek/peft-rl`, folder `thesis-peft-rl/`
-> (https://github.com/DrDongSi/icare/tree/abhishek/peft-rl/thesis-peft-rl). Develop here, `git push`,
+> **Official location:** DAIS iCare repo, branch `abhishek/thesis-peft-rl`
+> (https://github.com/DrDongSi/icare/tree/abhishek/thesis-peft-rl). Develop here, `git push`,
 > then run `bash scripts/sync_to_icare.sh` to copy the new commits there.
 
 > ⚠️ **Data confidentiality:** read [docs/DATA_POLICY.md](docs/DATA_POLICY.md) first. iCare data never goes on a

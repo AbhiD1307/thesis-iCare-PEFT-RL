@@ -1,15 +1,8 @@
 #!/usr/bin/env bash
-# Copy the latest commits from this repo (AbhiD1307/thesis-iCare-PEFT-RL, main) into
-# DAIS's iCare repo: branch abhishek/peft-rl, folder thesis-peft-rl/. Run after `git push`.
+# Copy this repo's main branch to DAIS's iCare repo, branch abhishek/thesis-peft-rl
+# (project files at the branch root). Run after `git push`.
 # Usage: bash scripts/sync_to_icare.sh
 set -euo pipefail
-SRC=https://github.com/AbhiD1307/thesis-iCare-PEFT-RL.git
-DST=https://github.com/DrDongSi/icare.git
-BRANCH=abhishek/peft-rl
-TMP=$(mktemp -d)
-trap 'rm -rf "$TMP"' EXIT
-git clone -q --branch "$BRANCH" "$DST" "$TMP"
-cd "$TMP"
-git subtree pull -q --prefix=thesis-peft-rl "$SRC" main -m "Sync thesis-peft-rl from AbhiD1307/thesis-iCare-PEFT-RL"
-git push -q origin "$BRANCH"
-echo "iCare branch $BRANCH now at $(git rev-parse --short HEAD)"
+cd "$(dirname "$0")/.."
+git push https://github.com/DrDongSi/icare.git main:abhishek/thesis-peft-rl
+echo "iCare branch abhishek/thesis-peft-rl now at $(git rev-parse --short main)"

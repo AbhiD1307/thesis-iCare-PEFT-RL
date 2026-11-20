@@ -32,12 +32,12 @@ If it says `duplicate session`, use `tmux attach -t baseline` instead.
 source /data/adeshm2/env.sh
 ```
 ```bash
-cd /data/adeshm2/icare/thesis-peft-rl
+cd /data/adeshm2/thesis-peft-rl
 ```
 ```bash
 git pull
 ```
-(Username `AbhiD1307`, password = your GitHub token. This pulls the iCare repo branch `abhishek/peft-rl`.)
+(Username `AbhiD1307`, password = your GitHub token. This pulls the iCare repo branch `abhishek/thesis-peft-rl`.)
 ```bash
 bash scripts/run_official_baseline.sh 2>&1 | tee /data/adeshm2/baseline.log
 ```
@@ -59,7 +59,7 @@ Check the GPU: `nvidia-smi`
 ## 7. When it finishes
 Results table:
 ```bash
-cat /data/adeshm2/icare/thesis-peft-rl/docs/results/official_baseline_llama2.md
+cat /data/adeshm2/thesis-peft-rl/docs/results/official_baseline_llama2.md
 ```
 Send that table to Claude (public EPITOME data only, safe to share).
 
