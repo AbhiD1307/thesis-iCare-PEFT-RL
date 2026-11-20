@@ -42,7 +42,7 @@ if ! gpu_ok; then
   for spec in "torch|cu126" "torch==2.8.0|cu126" "torch==2.7.1|cu126" "torch==2.7.1|cu118"; do
     pkg=${spec%|*}; idx=${spec#*|}
     echo "== Trying $pkg ($idx)"
-    pip install -q --force-reinstall --no-deps "$pkg" --index-url "https://download.pytorch.org/whl/$idx" || continue
+    pip install -q "$pkg" --index-url "https://download.pytorch.org/whl/$idx" || continue
     if gpu_ok; then echo "== Using $pkg ($idx)"; break; fi
   done
   gpu_ok >/dev/null || { echo "No PyTorch build worked on this GPU - paste this output to Claude"; exit 1; }
