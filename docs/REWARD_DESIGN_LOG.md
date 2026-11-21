@@ -74,3 +74,13 @@ escalation demonstrations, (c) keep it as-is and report the effect as an RQ3 fin
   prescriptive, not empathetic replies, so they are never SFT targets.
 - **Not yet matched:** production decoding (top_k=5, top_p=0.2, temperature=1, plus a summarisation pass
   for replies over 200 tokens). Our harness uses one decoding setting for all conditions.
+
+---
+
+## Data note D2: Llama-2 weights source (2026-11-20)
+
+Access to the gated `meta-llama/Llama-2-7b-chat-hf` was still pending, so experiments load
+`NousResearch/Llama-2-7b-chat-hf`, an ungated mirror. Both safetensors files are byte-identical to the
+official release (SHA-256 `66dec18c9f1705b9...` for model-00001-of-00002, `0fd6895090da1b2c...` for
+model-00002-of-00002, checked against the Hugging Face API on 2026-11-20), so results are the same as with the
+official repo. Use remains under the Llama 2 Community License, which was accepted on Meta's form.

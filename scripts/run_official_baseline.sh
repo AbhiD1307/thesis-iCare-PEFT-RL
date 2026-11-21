@@ -3,7 +3,8 @@
 # Usage: source /data/<netid>/env.sh && bash scripts/run_official_baseline.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
-MODEL=${MODEL:-meta-llama/Llama-2-7b-chat-hf}
+# Ungated mirror of meta-llama/Llama-2-7b-chat-hf; safetensors SHA-256 identical (see REWARD_DESIGN_LOG D2).
+MODEL=${MODEL:-NousResearch/Llama-2-7b-chat-hf}
 export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0}   # one 11 GB GTX 1080 Ti per job
 # Llama-2-7b in fp16 (~13.5 GB) does not fit an 11 GB card, so the base model is loaded in 4-bit NF4.
 # All conditions (baseline, QLoRA SFT, GRPO) use the same 4-bit base so they stay comparable.
