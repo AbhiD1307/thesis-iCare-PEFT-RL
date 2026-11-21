@@ -33,6 +33,22 @@ def mixed_precision_flags() -> dict:
     return {"bf16": cuda_has_bf16(), "fp16": not cuda_has_bf16()}
 
 
+# Official chat template from meta-llama/Llama-2-7b-chat-hf (tokenizer_config.json). Some mirrors,
+# e.g. NousResearch/Llama-2-7b-chat-hf, ship the same weights without it.
+LLAMA2_CHAT_TEMPLATE = (
+    "{% if messages[0]['role'] == 'system' %}{% set loop_messages = messages[1:] %}"
+    "{% set system_message = messages[0]['content'] %}{% else %}{% set loop_messages = messages %}"
+    "{% set system_message = false %}{% endif %}{% for message in loop_messages %}"
+    "{% if (message['role'] == 'user') != (loop.index0 % 2 == 0) %}"
+    "{{ raise_exception('Conversation roles must alternate user/assistant/user/assistant/...') }}{% endif %}"
+    "{% if loop.index0 == 0 and system_message != false %}"
+    "{% set content = '<<SYS>>\\n' + system_message + '\\n<</SYS>>\\n\\n' + message['content'] %}"
+    "{% else %}{% set content = message['content'] %}{% endif %}"
+    "{% if message['role'] == 'user' %}{{ bos_token + '[INST] ' + content.strip() + ' [/INST]' }}"
+    "{% elif message['role'] == 'assistant' %}{{ ' '  + content.strip() + ' ' + eos_token }}{% endif %}{% endfor %}"
+)
+
+
 def load_model_and_tokenizer(model_cfg: dict, adapter: str | None = None, for_training: bool = False):
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -50,6 +66,8 @@ def load_model_and_tokenizer(model_cfg: dict, adapter: str | None = None, for_tr
         kwargs["device_map"] = {"": torch.cuda.current_device()}
 
     tok = AutoTokenizer.from_pretrained(model_cfg["name_or_path"])
+    if tok.chat_template is None and "llama-2" in model_cfg["name_or_path"].lower():
+        tok.chat_template = LLAMA2_CHAT_TEMPLATE
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
     model = AutoModelForCausalLM.from_pretrained(model_cfg["name_or_path"], **kwargs)

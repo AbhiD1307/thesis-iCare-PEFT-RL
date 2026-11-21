@@ -53,7 +53,8 @@ def main() -> None:
                                                             p.get("reasoning", False), p.get("n_shots", 3),
                                                             json.loads(r.get("personality_json") or "{}")),
                                              tokenize=False, add_generation_prompt=True) for r in batch]
-            enc = tok(texts, return_tensors="pt", padding=True).to(model.device)
+            # The chat template already inserts BOS/special tokens; do not add a second BOS.
+            enc = tok(texts, return_tensors="pt", padding=True, add_special_tokens=False).to(model.device)
             start = time.time()
             gen = model.generate(**enc, max_new_tokens=g["max_new_tokens"], do_sample=True,
                                  temperature=g["temperature"], top_p=g["top_p"], pad_token_id=tok.pad_token_id)
