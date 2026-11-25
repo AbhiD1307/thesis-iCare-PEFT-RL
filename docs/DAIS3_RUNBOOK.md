@@ -4,7 +4,7 @@ Run each command one at a time: type it, press **Enter**, wait for it to finish.
 Never paste passwords or tokens into chats or files.
 
 ## 0. Before you start
-- Llama 2 access must say **ACCEPTED** at https://huggingface.co/settings/gated-repos
+- Llama-2 saved locally (step 2b), or reachable via the NousResearch mirror
 - Off campus? Turn on **Husky OnNet** (UW VPN).
 
 ## 1. Open a new terminal and log in
@@ -19,6 +19,14 @@ Enter your UW NetID password (nothing shows while typing).
 source /data/adeshm2/env.sh
 ```
 Do this **every time** you log in.
+
+## 2b. One time only: save Llama-2 locally (no Hugging Face needed afterwards)
+```bash
+cd /data/adeshm2/thesis-peft-rl && bash scripts/save_llama_local.sh
+```
+Saves ~13.5 GB to `/data/adeshm2/models/Llama-2-7b-chat-hf`. After this, runs load the model from that
+folder with Hugging Face switched off (no login, approval or rate limits).
+Check any time: `bash scripts/check_llama.sh` → `LLAMA READY (local copy ...)`.
 
 ## 3. Open a safe window (tmux)
 ```bash
