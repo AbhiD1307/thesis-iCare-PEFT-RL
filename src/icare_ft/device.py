@@ -12,23 +12,36 @@ def best_device() -> str:
     return "cpu"
 
 
+def cuda_capability() -> int:
+    return torch.cuda.get_device_capability()[0] if torch.cuda.is_available() else 0
+
+
 def cuda_has_bf16() -> bool:
-    # Native bf16 needs Ampere (compute capability 8.x) or newer; DAIS3's GTX 1080 Ti is Pascal (6.1).
-    return torch.cuda.is_available() and torch.cuda.get_device_capability()[0] >= 8
+    # Native bf16 needs Ampere (compute capability 8.x) or newer.
+    return cuda_capability() >= 8
+
+
+def cuda_has_fast_fp16() -> bool:
+    # Volta/Turing (7.x) and newer. Consumer Pascal cards such as DAIS3's GTX 1080 Ti (6.1) run fp16
+    # at ~1/64 of fp32 speed and Llama-2 overflows to inf/nan in fp16 there, so they use fp32.
+    return cuda_capability() >= 7
 
 
 def torch_dtype(name: str):
     dtype = {"bfloat16": torch.bfloat16, "float16": torch.float16, "float32": torch.float32}[name]
     if best_device() == "cpu" and dtype != torch.float32:
         return torch.float32
-    if best_device() == "cuda" and dtype == torch.bfloat16 and not cuda_has_bf16():
-        return torch.float16
+    if best_device() == "cuda" and dtype != torch.float32:
+        if not cuda_has_fast_fp16():
+            return torch.float32
+        if dtype == torch.bfloat16 and not cuda_has_bf16():
+            return torch.float16
     return dtype
 
 
 def mixed_precision_flags() -> dict:
-    """bf16/fp16 kwargs for TrainingArguments that match the GPU."""
-    if best_device() != "cuda":
+    """bf16/fp16 kwargs for TrainingArguments that match the GPU (both off = fp32)."""
+    if best_device() != "cuda" or not cuda_has_fast_fp16():
         return {"bf16": False, "fp16": False}
     return {"bf16": cuda_has_bf16(), "fp16": not cuda_has_bf16()}
 

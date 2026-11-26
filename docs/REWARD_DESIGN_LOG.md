@@ -84,3 +84,13 @@ Access to the gated `meta-llama/Llama-2-7b-chat-hf` was still pending, so experi
 official release (SHA-256 `66dec18c9f1705b9...` for model-00001-of-00002, `0fd6895090da1b2c...` for
 model-00002-of-00002, checked against the Hugging Face API on 2026-11-20), so results are the same as with the
 official repo. Use remains under the Llama 2 Community License, which was accepted on Meta's form.
+
+---
+
+## Compute note C1: precision on DAIS3 (2026-11-25)
+
+The first Llama-2 baseline run crashed during sampling ("probability tensor contains inf/nan"): with fp16
+compute, Llama-2 activations overflow on the GTX 1080 Ti (Pascal, compute capability 6.1), which also runs
+fp16 at ~1/64 of its fp32 throughput. On GPUs below compute capability 7.0 the code now uses fp32 compute
+(weights stay 4-bit NF4) and fp32 training; generation batch size is 4 to fit the fp32 KV cache in 11 GB.
+All conditions share this setting.

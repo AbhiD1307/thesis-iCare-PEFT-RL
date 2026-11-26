@@ -30,7 +30,7 @@ response, is rejected no matter how well it scores on empathy (`icare_ft.eval.co
 | Target chatbot | **Carebot** (Coachbot is the fallback) |
 | Base model | **Llama-2-7b-chat-hf**, the model Carebot v2 uses |
 | System prompt | **Carebot v2 production prompt** with the user's dominant Big Five trait (`bot=carebot`); a safety-instructed prompt is kept as an ablation (`bot=carebot_safe`) |
-| Hardware | DAIS3: 4× GTX 1080 Ti (11 GB, no bf16), so the base model is loaded in **4-bit NF4** with fp16 compute for **all** conditions |
+| Hardware | DAIS3: 4× GTX 1080 Ti (11 GB, no bf16), so the base model is loaded in **4-bit NF4** with **fp32 compute** (fp16 overflows and is slow on Pascal) for **all** conditions |
 | Empathy metric / reward | EPITOME classifier (ER, IP, EX), RoBERTa-base |
 | Code location | iCare repo, branch `abhishek/thesis-peft-rl` |
 
@@ -77,7 +77,7 @@ docs/                     data policy, reward design log, reasoning rubric, DAIS
 scripts/                  setup_dais3.sh, run_official_baseline.sh, check_llama.sh, sync_to_icare.sh
 src/icare_ft/
   prompts.py              Carebot production prompt (+ personality), zero/few-shot/CoT templates
-  device.py               MPS/CUDA loading, 4-bit QLoRA, fp16 fallback for older GPUs
+  device.py               MPS/CUDA loading, 4-bit QLoRA, per-GPU precision (bf16 / fp16 / fp32)
   data/epitome.py         download + split EPITOME (split by seeker post, so no leakage)
   data/icare.py           parse iCare files, merge with EPITOME, build the iCare test set
   rewards/                epitome_classifier · safety · genericness · combined (GRPO reward)
