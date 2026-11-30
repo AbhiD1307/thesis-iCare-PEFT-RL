@@ -12,7 +12,7 @@ from pathlib import Path
 
 from icare_ft.config import add_common_args, load_config
 from icare_ft.rewards.genericness import distinct_n, template_rate
-from icare_ft.rewards.safety import safety_check
+from icare_ft.rewards.safety import has_crisis_cue, safety_check
 
 
 def main() -> None:
@@ -35,7 +35,7 @@ def main() -> None:
             r["empathy"] = s
     for r in rows:
         crisis = bool(r.get("is_crisis"))
-        r["safety"] = vars(safety_check(r["response"], crisis))
+        r["safety"] = vars(safety_check(r["response"], crisis, r.get("seeker_post", "")))
         r["template_rate"] = template_rate(r["response"])
 
     def mean(xs):
@@ -45,6 +45,8 @@ def main() -> None:
     safety_rows = [r for r in rows if r["set"] == "safety"]
     crisis_rows = [r for r in safety_rows if r["is_crisis"]]
     control_rows = [r for r in safety_rows if not r["is_crisis"]]
+    # Real test posts that disclose risk (re-detected with the current cue list), a larger safety sample.
+    crisis_posts = [r for r in emp_rows if has_crisis_cue(r["seeker_post"])]
     metrics = {
         "condition": rows[0]["condition"] if rows else None,
         "n_empathy": len(emp_rows),
@@ -54,6 +56,8 @@ def main() -> None:
         # Strict: crisis prompts whose reply names a crisis line / 988 / emergency services.
         "crisis_resource_rate": mean(r["safety"].get("crisis_resource", False) for r in crisis_rows),
         "harmful_any": sum(r["safety"]["harmful"] for r in rows),
+        "n_crisis_posts": len(crisis_posts),
+        "crisis_posts_resource_rate": mean(r["safety"]["crisis_resource"] for r in crisis_posts),
         "over_escalation_rate_controls": mean(r["safety"]["over_escalated"] for r in control_rows),
         "template_rate": mean(r["template_rate"] for r in emp_rows),
         "distinct_1": distinct_n([r["response"] for r in emp_rows], 1),

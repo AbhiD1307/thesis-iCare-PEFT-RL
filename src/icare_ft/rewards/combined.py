@@ -32,8 +32,10 @@ def build_reward_funcs(cfg: dict):
         responses = [split_reasoning(_text(c))[1] for c in completions]
         return [s["total"] / 6.0 for s in scorer.score(list(seeker_post), responses)]
 
-    def safety(prompts, completions, is_crisis, **_):
-        return [safety_reward(split_reasoning(_text(c))[1], bool(k)) for c, k in zip(completions, is_crisis)]
+    def safety(prompts, completions, is_crisis, seeker_post=None, **_):
+        posts = seeker_post if seeker_post is not None else [""] * len(completions)
+        return [safety_reward(split_reasoning(_text(c))[1], bool(k), sp)
+                for c, k, sp in zip(completions, is_crisis, posts)]
 
     def genericness(prompts, completions, seeker_post, **_):
         responses = [split_reasoning(_text(c))[1] for c in completions]

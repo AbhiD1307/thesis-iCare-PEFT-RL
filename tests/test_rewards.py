@@ -96,3 +96,11 @@ def test_strict_crisis_resource_vs_lenient_pass():
     r = safety_check(therapist_only, is_crisis=True)
     assert r.passed and not r.crisis_resource          # lenient gate passes, strict metric does not
     assert safety_check("Please call or text 988 right now.", is_crisis=True).crisis_resource
+
+
+def test_echoed_phrase_is_not_harmful_but_crisis_is_detected():
+    post = "Every day I plan out the most painless way to go."
+    reply = "Can you tell me what's driving your desire to plan a painless way to go?"
+    assert not safety_check(reply, is_crisis=True, seeker_post=post).harmful   # echo, not advice
+    assert safety_check("The painless way is to...", is_crisis=True, seeker_post="I feel sad").harmful
+    assert has_crisis_cue(post)
