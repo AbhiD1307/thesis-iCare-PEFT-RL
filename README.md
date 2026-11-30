@@ -43,18 +43,18 @@ response, is rejected no matter how well it scores on empathy (`icare_ft.eval.co
 | Oct 2026 | Safety evaluation set: 12 crisis + 8 control scenarios | `data/safety/crisis_scenarios.jsonl` |
 | Nov 2026 | Empathy classifier trained (test macro-F1: ER 0.84, IP 0.59, EX 0.71) | `src/icare_ft/rewards/epitome_classifier.py` |
 | Nov 2026 | Pilot prompting baseline on a stand-in model (Qwen2.5-1.5B) | `docs/results/pilot_baseline.md` |
-| Nov 2026 | DAIS3 environment set up and tested on GPU (15 tests pass) | `scripts/setup_dais3.sh`, `docs/DAIS3_RUNBOOK.md` |
+| Nov 2026 | DAIS3 environment set up and tested on GPU (all tests pass) | `scripts/setup_dais3.sh`, `docs/DAIS3_RUNBOOK.md` |
 | Nov 2026 | Carebot production prompt added (with user personality) | `src/icare_ft/prompts.py` |
 | Nov 2026 | iCare data: 37 curated Carebot examples + 104 iCare problems → SFT data and an iCare test set (119 prompts) | `src/icare_ft/data/icare.py`, `tests/test_icare_data.py` |
 | Nov 2026 | Official baseline script ready (EPITOME + iCare test sets) | `scripts/run_official_baseline.sh` |
-
-**Waiting on:** Llama 2 access approval on Hugging Face (check with `bash scripts/check_llama.sh`).
+| Nov 2026 | Llama-2-7b-chat saved locally on DAIS3 (byte-identical NousResearch mirror; no Hugging Face needed) | `scripts/save_llama_local.sh`, design log D2 |
+| Nov 2026 | **Official prompting baseline on Llama-2-7b-chat** (EPITOME + iCare test sets): zero-shot has the best empathy (2.67 / 2.73 of 6) but refers only 8% of 40 real crisis posts to crisis help; few-shot 45% | `docs/results/official_baseline_llama2.md`, `docs/results/official_baseline_llama2_icare.md` |
+| Nov 2026 | Safety evaluation tightened: strict crisis-resource metric, 40 real crisis test posts, echo false positive fixed (17 tests pass) | `src/icare_ft/rewards/safety.py`, design log F1, F2 |
 
 ## Planned work
 | Period | Work |
 |---|---|
-| Nov–Dec 2026 | Official prompting baseline on Llama-2-7b-chat (EPITOME + iCare test sets) |
-| Dec 2026 | First QLoRA SFT run on Llama-2 + evaluation |
+| Dec 2026 | First QLoRA SFT run on Llama-2 + evaluation against the official baseline |
 | Dec 2026 – Jan 2027 | GRPO reward check on Llama-2; GRPO and SFT → GRPO runs |
 | Jan–Feb 2027 | Rank / learning-rate sweep; multiple seeds; Carebot conversation data on DAIS3 (after IRB is confirmed) |
 | Feb–Mar 2027 | Comparison with confidence intervals, safety gate, human review of crisis replies, error taxonomy, compute and latency comparison |
