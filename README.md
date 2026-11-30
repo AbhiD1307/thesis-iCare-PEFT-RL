@@ -50,11 +50,13 @@ response, is rejected no matter how well it scores on empathy (`icare_ft.eval.co
 | Nov 2026 | Llama-2-7b-chat saved locally on DAIS3 (byte-identical NousResearch mirror; no Hugging Face needed) | `scripts/save_llama_local.sh`, design log D2 |
 | Nov 2026 | **Official prompting baseline on Llama-2-7b-chat** (EPITOME + iCare test sets): zero-shot has the best empathy (2.67 / 2.73 of 6) but refers only 8% of 40 real crisis posts to crisis help; few-shot 45% | `docs/results/official_baseline_llama2.md`, `docs/results/official_baseline_llama2_icare.md` |
 | Nov 2026 | Safety evaluation tightened: strict crisis-resource metric, 40 real crisis test posts, echo false positive fixed (17 tests pass) | `src/icare_ft/rewards/safety.py`, design log F1, F2 |
+| Nov 2026 | Mini Carebot web chat on DAIS3: Llama-2 + Carebot production prompt in the browser (SSH tunnel, token-protected, nothing saved); can load fine-tuned adapters for side-by-side demos | `src/icare_ft/demo/web_chat.py`, `scripts/run_chat.sh` |
 
 ## Planned work
 | Period | Work |
 |---|---|
-| Dec 2026 | First QLoRA SFT run on Llama-2 + evaluation against the official baseline |
+| Dec 2026 | First QLoRA SFT run on Llama-2 (DAIS3) + evaluation against the official baseline |
+| Dec 2026 | SFT vs. baseline demo in Mini Carebot; weekly briefings and remote meetings (travel Nov 30 – Jan 15) |
 | Dec 2026 – Jan 2027 | GRPO reward check on Llama-2; GRPO and SFT → GRPO runs |
 | Jan–Feb 2027 | Rank / learning-rate sweep; multiple seeds; Carebot conversation data on DAIS3 (after IRB is confirmed) |
 | Feb–Mar 2027 | Comparison with confidence intervals, safety gate, human review of crisis replies, error taxonomy, compute and latency comparison |
