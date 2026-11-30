@@ -74,7 +74,7 @@ configs/                  YAML configs (inherit via _base_, override via --set k
 data/safety/              hand-written crisis + control eval scenarios (the only data in git)
 data/icare/               iCare data files (git-ignored; copy from the iCare repo)
 docs/                     data policy, reward design log, reasoning rubric, DAIS3 runbook, results
-scripts/                  setup_dais3.sh, run_official_baseline.sh, check_llama.sh, sync_to_icare.sh
+scripts/                  setup_dais3.sh, run_official_baseline.sh, check_llama.sh, run_chat.sh, sync_to_icare.sh
 src/icare_ft/
   prompts.py              Carebot production prompt (+ personality), zero/few-shot/CoT templates
   device.py               MPS/CUDA loading, 4-bit QLoRA, per-GPU precision (bf16 / fp16 / fp32)
@@ -83,6 +83,7 @@ src/icare_ft/
   rewards/                epitome_classifier · safety · genericness · combined (GRPO reward)
   train/sft.py, grpo.py   TRL SFTTrainer / GRPOTrainer with LoRA
   eval/                   generate → score → compare (paired bootstrap + safety gate) → report
+  demo/web_chat.py        Mini Carebot web chat (Llama-2 + production prompt; optional adapter)
 tests/                    reward and iCare-parser tests
 ```
 

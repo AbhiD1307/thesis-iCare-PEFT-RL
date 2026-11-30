@@ -79,3 +79,23 @@ Send that table to Claude (public EPITOME data only, safe to share).
 | `sessions should be nested with care` | You are already inside tmux; skip step 3 |
 | `no sessions` on `tmux attach` | Nothing running; start again from step 3 |
 | `Connection timed out` on ssh | Turn on Husky OnNet (VPN) |
+
+## Mini Carebot web chat (demo)
+Chat with Llama-2 + Carebot's production prompt in your browser. Research demo only; nothing is saved.
+
+**On DAIS3** (inside tmux so it keeps running):
+```bash
+source /data/adeshm2/env.sh
+cd /data/adeshm2/thesis-peft-rl
+bash scripts/run_chat.sh
+```
+Wait for `Mini Carebot ready`, then copy the `http://localhost:7860/?token=...` line.
+
+**On your Mac**, in a second Terminal window (keep it open; it shows no output):
+```bash
+ssh -N -L 7860:localhost:7860 adeshm2@dais3.uwb.edu
+```
+Open the copied `http://localhost:7860/?token=...` link in your browser.
+
+Chat with a fine-tuned model later: `bash scripts/run_chat.sh --adapter outputs/<run>/adapter`.
+Stop: Ctrl + C in the DAIS3 window. The chat uses GPU 1, so GPU 0 stays free for experiments.
