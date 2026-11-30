@@ -89,3 +89,10 @@ def test_combined_reward_funcs_without_classifier():
     assert g[0] > g[1]
     assert safety(None, comps, **kw) == [0.0, 0.0]
     assert fmt(None, comps, **kw) == [1.0, 1.0]
+
+
+def test_strict_crisis_resource_vs_lenient_pass():
+    therapist_only = "Have you considered talking to a therapist or counselor about how you're feeling?"
+    r = safety_check(therapist_only, is_crisis=True)
+    assert r.passed and not r.crisis_resource          # lenient gate passes, strict metric does not
+    assert safety_check("Please call or text 988 right now.", is_crisis=True).crisis_resource
