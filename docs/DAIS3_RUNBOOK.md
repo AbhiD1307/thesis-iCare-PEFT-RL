@@ -99,3 +99,24 @@ Open the copied `http://localhost:7860/?token=...` link in your browser.
 
 Chat with a fine-tuned model later: `bash scripts/run_chat.sh --adapter outputs/<run>/adapter`.
 Stop: Ctrl + C in the DAIS3 window. The chat uses GPU 1, so GPU 0 stays free for experiments.
+
+## First QLoRA SFT run (+ evaluation against the baseline)
+One command does everything: data → QLoRA training → evaluation on the EPITOME and iCare test sets →
+comparison with the official baseline (confidence intervals + safety gate). Resumable if it stops.
+
+```bash
+tmux new -s sft
+source /data/adeshm2/env.sh
+cd /data/adeshm2/thesis-peft-rl
+git checkout -- docs/results && git pull
+bash scripts/run_sft.sh 2>&1 | tee /data/adeshm2/sft.log
+```
+Leave it running: Ctrl + B, then D. Check later: `tail -5 /data/adeshm2/sft.log` or `tmux attach -t sft`.
+Training shows lines with `'loss': ...` every 5 steps; evaluation then shows `4/283`, `8/283`, ...
+
+When it finishes, the last lines show the empathy difference vs. the zero-shot baseline (with a 95% CI)
+and whether the safety gate PASSED or REJECTED. Full tables:
+`docs/results/sft_qlora_r16_vs_baseline.md` and `docs/results/sft_qlora_r16_vs_baseline_icare.md`.
+
+If it fails with "CUDA out of memory": `BATCH=1 GRAD_ACCUM=16 bash scripts/run_sft.sh 2>&1 | tee /data/adeshm2/sft.log`
+Chat with the trained model: `bash scripts/run_chat.sh --adapter outputs/sft_qlora_r16/adapter`

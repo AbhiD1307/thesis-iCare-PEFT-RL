@@ -33,6 +33,7 @@ def main() -> None:
     data_dir = Path(cfg["data"]["processed_dir"])
     ds = load_dataset("json", data_files={"train": str(data_dir / "sft_train.jsonl"),
                                           "val": str(data_dir / "sft_val.jsonl")})
+    ds = ds.select_columns(["messages"])  # iCare rows also carry a `source` column
 
     peft_cfg = LoraConfig(r=lc["r"], lora_alpha=lc["alpha"], lora_dropout=lc["dropout"],
                           target_modules=lc["target_modules"], task_type="CAUSAL_LM")
@@ -48,7 +49,8 @@ def main() -> None:
         assistant_only_loss=False,   # see note below
         logging_steps=t["logging_steps"],
         eval_strategy="epoch" if t["max_steps"] < 0 else "no",
-        save_strategy="no",
+        save_strategy="epoch" if t["max_steps"] < 0 else "no",
+        save_total_limit=1,
         **mixed_precision_flags(),
         gradient_checkpointing=best_device() == "cuda",
         report_to=cfg["tracking"]["report_to"],
