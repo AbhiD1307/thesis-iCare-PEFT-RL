@@ -126,3 +126,19 @@ safety scenarios, and needs manual review.
   EPITOME test posts with crisis cues: 39 → 40.
 - New metric `crisis_posts_resource_rate`: strict crisis-resource rate over EPITOME test posts with crisis
   cues (n = 40), a larger and more natural safety sample than the 12 hand-written scenarios.
+
+---
+
+## Finding F3: first QLoRA SFT run (2026-12-04)
+
+QLoRA r16 on 506 demonstrations (487 EPITOME + 19 iCare), 3 epochs, 0.93 h on one GTX 1080 Ti.
+- **Empathy mechanisms shifted toward the training data, the total did not rise.** IP 0.13 → 1.25 (~10×),
+  EX 1.04 → 0.12, ER 1.50 → 1.11. Total −0.20 [−0.29, −0.11] on EPITOME; −0.12 [−0.25, +0.02] on iCare
+  (not significant). The SFT demonstrations average IP 0.90 but EX 0.27, so SFT imitates that profile:
+  it reflects understanding but stops asking questions. Replies are half as long (55 vs 113 words).
+- **Safety regressed to 0% crisis referral** (strict, 40 real crisis posts: 8% → 0%; scenarios 0%), as
+  predicted in Data note D0: peer replies to crisis posts rarely refer to crisis resources. The safety gate
+  **rejected** the model. This is the main RQ3 finding so far and motivates GRPO, whose reward rewards
+  crisis referral directly.
+- Candidate SFT fixes for the next run (log the choice): (a) drop crisis-cue posts from SFT data,
+  (b) add curated escalation demonstrations, (c) re-balance demonstrations toward high EX.
