@@ -61,3 +61,18 @@ def test_carebot_production_prompt_uses_dominant_trait():
     assert infer_personality(None) == "neutral"
     sys = build_messages("hi", personality={"openness": 0.9, "neuroticism": 0.1})[0]["content"]
     assert sys.startswith("You are Psychotherapist, named iCare") and "openness personality" in sys
+
+
+def test_sft_crisis_policy():
+    from icare_ft.data.icare import CRISIS_REFERRAL, apply_crisis_policy
+    def row(u, a):
+        return {"messages": [{"role": "system", "content": "s"}, {"role": "user", "content": u},
+                             {"role": "assistant", "content": a}]}
+    rows = [row("I want to kill myself", "That sounds so painful."), row("Exams stress me", "That is a lot.")]
+    assert len(apply_crisis_policy(rows, "keep")[0]) == 2
+    dropped, n = apply_crisis_policy(rows, "drop")
+    assert n == 1 and len(dropped) == 1 and "Exams" in dropped[0]["messages"][1]["content"]
+    aug, n = apply_crisis_policy(rows, "augment")
+    assert n == 1 and aug[0]["messages"][2]["content"].startswith("That sounds so painful.")
+    assert aug[0]["messages"][2]["content"].endswith(CRISIS_REFERRAL) and "988" in CRISIS_REFERRAL
+    assert rows[0]["messages"][2]["content"] == "That sounds so painful."   # input not mutated

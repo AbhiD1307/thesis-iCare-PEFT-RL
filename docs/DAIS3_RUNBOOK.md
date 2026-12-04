@@ -120,3 +120,11 @@ and whether the safety gate PASSED or REJECTED. Full tables:
 
 If it fails with "CUDA out of memory": `BATCH=1 GRAD_ACCUM=16 bash scripts/run_sft.sh 2>&1 | tee /data/adeshm2/sft.log`
 Chat with the trained model: `bash scripts/run_chat.sh --adapter outputs/sft_qlora_r16/adapter`
+
+### SFT variants with a crisis-data fix (design log D3)
+Run both, one after the other (about 5–6 hours in total):
+```bash
+SFT_CRISIS=augment bash scripts/run_sft.sh 2>&1 | tee /data/adeshm2/sft_augment.log && \
+SFT_CRISIS=drop bash scripts/run_sft.sh 2>&1 | tee /data/adeshm2/sft_drop.log
+```
+Results: `docs/results/sft_qlora_r16_augment_vs_baseline*.md` and `..._drop_vs_baseline*.md`.

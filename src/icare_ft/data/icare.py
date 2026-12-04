@@ -86,6 +86,30 @@ def parse_summary(text: str) -> list[dict]:
     return rows
 
 
+# Appended to SFT replies on crisis-cue posts in --sft-crisis augment mode (wording follows public 988
+# Suicide & Crisis Lifeline messaging). The human-written empathetic reply before it is kept unchanged.
+CRISIS_REFERRAL = ("If you are having thoughts of suicide or of harming yourself, or you feel unsafe right now, "
+                   "please call or text 988 (the Suicide & Crisis Lifeline in the US) or contact your local "
+                   "emergency services. You don't have to go through this alone.")
+
+
+def apply_crisis_policy(rows: list[dict], mode: str) -> tuple[list[dict], int]:
+    """keep | drop | augment SFT demonstrations whose user message has a crisis cue."""
+    if mode == "keep":
+        return rows, 0
+    out, n = [], 0
+    for r in rows:
+        if not has_crisis_cue(r["messages"][1]["content"]):
+            out.append(r)
+            continue
+        n += 1
+        if mode == "augment":
+            msgs = [dict(m) for m in r["messages"]]
+            msgs[2]["content"] = msgs[2]["content"].rstrip() + "\n\n" + CRISIS_REFERRAL
+            out.append({**r, "messages": msgs})
+    return out, n
+
+
 def _read_jsonl(path: Path) -> list[dict]:
     return [json.loads(l) for l in open(path)] if path.exists() else []
 
@@ -96,6 +120,8 @@ def main() -> None:
     ap.add_argument("--icare-dir", default="data/icare", help="folder with the two iCare .txt files")
     ap.add_argument("--out-dir", default="data/processed/icare")
     ap.add_argument("--icare-only", action="store_true", help="do not merge EPITOME rows")
+    ap.add_argument("--sft-crisis", choices=["keep", "drop", "augment"], default="keep",
+                    help="SFT demos on crisis-cue posts: keep as is, drop them, or append a 988 referral")
     args = ap.parse_args()
     cfg = load_config(args.config, args.set)
     src, out = Path(args.icare_dir), Path(args.out_dir)
@@ -131,7 +157,9 @@ def main() -> None:
             for e in _read_jsonl(epi / f"sft_{split}.jsonl"):
                 e["messages"][0]["content"] = system_prompt(bot)  # same prompt family as iCare rows
                 rows.append({"source": "epitome", **e})
-        print(f"sft_{split}: {write_jsonl(rows, out / f'sft_{split}.jsonl')} demonstrations")
+        rows, n_crisis = apply_crisis_policy(rows, args.sft_crisis)
+        note = f" ({args.sft_crisis}: {n_crisis} crisis-cue demos)" if args.sft_crisis != "keep" else ""
+        print(f"sft_{split}: {write_jsonl(rows, out / f'sft_{split}.jsonl')} demonstrations{note}")
 
     def prompt_row(r, source, text_key):
         return {"id": r["id"], "source": source, "seeker_post": r[text_key], "is_crisis": bool(r["is_crisis"]),

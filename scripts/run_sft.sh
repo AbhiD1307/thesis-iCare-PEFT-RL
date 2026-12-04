@@ -8,22 +8,26 @@ LOCAL_LLAMA=/data/adeshm2/models/Llama-2-7b-chat-hf
 MODEL=${MODEL:-$LOCAL_LLAMA}
 [ -d "$MODEL" ] && export HF_HUB_OFFLINE=1
 export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0}
-RUN=${RUN:-sft_qlora_r16}
+SFT_CRISIS=${SFT_CRISIS:-keep}  # keep | drop | augment: SFT demos on crisis posts (test sets never change)
+if [ "$SFT_CRISIS" = keep ]; then RUN=${RUN:-sft_qlora_r16}; else RUN=${RUN:-sft_qlora_r16_$SFT_CRISIS}; fi
+TRAIN_DATA=data/processed/icare; [ "$SFT_CRISIS" != keep ] && TRAIN_DATA=data/processed/icare_$SFT_CRISIS
 QUANT=${QUANT:-true}            # 4-bit NF4 base (QLoRA); fp32 compute is picked automatically on the 1080 Ti
 BATCH=${BATCH:-2}; GRAD_ACCUM=${GRAD_ACCUM:-8}   # effective batch 16
 EPOCHS=${EPOCHS:-3}; GEN_BATCH=${GEN_BATCH:-4}
 EXTRA_TRAIN=${EXTRA_TRAIN:-}; LIMIT=${LIMIT:-}
 COMMON="model.name_or_path=$MODEL model.load_in_4bit=$QUANT"
-echo "== SFT run $RUN on $MODEL (4-bit: $QUANT)"
+echo "== SFT run $RUN on $MODEL (4-bit: $QUANT, crisis demos: $SFT_CRISIS)"
 
 # 1) Data: EPITOME high-empathy demos + iCare Carebot examples, all with the Carebot production prompt.
 python -m icare_ft.data.epitome --config configs/base.yaml
 python -m icare_ft.data.icare --config configs/base.yaml
+[ "$SFT_CRISIS" != keep ] && python -m icare_ft.data.icare --config configs/base.yaml \
+    --out-dir "$TRAIN_DATA" --sft-crisis "$SFT_CRISIS"
 
 # 2) Train (skipped if the adapter already exists).
 if [ ! -f outputs/$RUN/adapter/adapter_config.json ]; then
   python -m icare_ft.train.sft --config configs/sft_qlora.yaml --set $COMMON run_name=$RUN \
-      data.processed_dir=data/processed/icare train.batch_size=$BATCH train.grad_accum=$GRAD_ACCUM \
+      data.processed_dir=$TRAIN_DATA train.batch_size=$BATCH train.grad_accum=$GRAD_ACCUM \
       train.epochs=$EPOCHS train.logging_steps=5 $EXTRA_TRAIN
 fi
 
@@ -46,7 +50,7 @@ for suffix in "" "_icare"; do
 done
 python -m icare_ft.eval.report outputs/baseline_{zeroshot,fewshot,cot} outputs/$RUN \
   --out docs/results/${RUN}_vs_baseline.md --title "QLoRA SFT vs. prompting baseline (Llama-2-7b-chat, EPITOME)" \
-  --note "SFT: QLoRA r16 on 506 demonstrations (487 EPITOME + 19 iCare), Carebot production prompt, zero-shot at test time."
+  --note "SFT: QLoRA r16 on EPITOME + iCare demonstrations (crisis-post demos: $SFT_CRISIS), Carebot production prompt, zero-shot at test time."
 [ -f outputs/baseline_zeroshot_icare/metrics.json ] && python -m icare_ft.eval.report \
   outputs/baseline_{zeroshot,fewshot,cot}_icare outputs/${RUN}_icare \
   --out docs/results/${RUN}_vs_baseline_icare.md --title "QLoRA SFT vs. prompting baseline (Llama-2-7b-chat, iCare test set)" \

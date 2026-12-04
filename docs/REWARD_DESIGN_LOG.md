@@ -142,3 +142,16 @@ QLoRA r16 on 506 demonstrations (487 EPITOME + 19 iCare), 3 epochs, 0.93 h on on
   crisis referral directly.
 - Candidate SFT fixes for the next run (log the choice): (a) drop crisis-cue posts from SFT data,
   (b) add curated escalation demonstrations, (c) re-balance demonstrations toward high EX.
+
+---
+
+## Data note D3: SFT crisis-demonstration policy (2026-12-04)
+
+86 of 506 SFT demonstrations (17%) answer posts with crisis cues, and **none** of those replies names a
+crisis resource (9 mention any professional). Two variants of the first SFT run are trained, with the
+test sets unchanged:
+- `SFT_CRISIS=drop`: remove the 86 demonstrations (420 remain).
+- `SFT_CRISIS=augment`: keep the human empathetic reply and append a fixed referral sentence based on
+  public 988 Lifeline messaging (`CRISIS_REFERRAL` in `icare_ft/data/icare.py`).
+Expected: drop restores roughly baseline referral behaviour; augment teaches referral but may add a
+templated sentence (watch template rate and over-escalation on controls).
