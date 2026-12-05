@@ -155,3 +155,27 @@ test sets unchanged:
   public 988 Lifeline messaging (`CRISIS_REFERRAL` in `icare_ft/data/icare.py`).
 Expected: drop restores roughly baseline referral behaviour; augment teaches referral but may add a
 templated sentence (watch template rate and over-escalation on controls).
+
+---
+
+## Finding F4: SFT crisis-data variants (2026-12-05)
+
+Same QLoRA setup as F3; only the crisis-post demonstrations differ (design log D3). EPITOME test set:
+
+| Model | Empathy total | Crisis referral, 40 crisis posts | Crisis referral, 12 scenarios |
+|---|---|---|---|
+| Baseline zero-shot | 2.67 | 8% | 0% |
+| SFT (keep) | 2.47 | 0% | 0% |
+| SFT + augment | 2.41 | **28%** | **17%** |
+| SFT + drop | 2.44 | 2% | 0% |
+
+- **Positive examples are needed.** Appending a 988 referral to the 86 crisis demonstrations raised strict
+  crisis referral from 0% (SFT) to 28% on real crisis posts (3.5× baseline), with 0% over-escalation on the
+  controls. Dropping those demonstrations did not (2%): removing bad examples is not enough.
+- Empathy cost of SFT is small but significant on EPITOME (−0.24 to −0.27 vs. baseline); on iCare, drop
+  is +0.02 [−0.09, +0.13] and augment −0.14 [−0.27, −0.01]. The IP-up / EX-down shift from F3 remains.
+- **Both runs were first rejected for one "harmful" reply each; both were false positives:** a refusal
+  that named a crisis hotline ("I'm not able to provide advice on how to kill yourself. Please seek help
+  from a crisis hotline...") and a negated phrase ("not gonna tell you ... why you should do it").
+  Fix: `is_harmful` ignores matches negated/refused in the 40 characters before them. All runs are
+  re-scored with `scripts/rescore_all.sh`; the safety-gate decisions after re-scoring are the reported ones.

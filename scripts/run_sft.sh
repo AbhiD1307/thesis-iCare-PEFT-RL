@@ -35,11 +35,12 @@ fi
 for suffix in "" "_icare"; do
   name=${RUN}${suffix}
   data=data/processed/epitome; [ -n "$suffix" ] && data=data/processed/icare
-  if [ ! -f outputs/$name/metrics.json ]; then
+  if [ ! -f outputs/$name/generations.jsonl ] || [ "$(wc -l < outputs/$name/generations.jsonl)" -eq 0 ]; then
     python -m icare_ft.eval.generate --config configs/baseline_zeroshot.yaml --adapter outputs/$RUN/adapter \
         --batch-size $GEN_BATCH ${LIMIT:+--limit $LIMIT} --set $COMMON run_name=$name data.processed_dir=$data
-    python -m icare_ft.eval.score --config configs/baseline_zeroshot.yaml --gens outputs/$name/generations.jsonl
   fi
+  # Scoring is cheap, so always re-score with the current metrics.
+  python -m icare_ft.eval.score --config configs/baseline_zeroshot.yaml --gens outputs/$name/generations.jsonl > /dev/null
 done
 
 # 4) Compare with the official baseline (paired bootstrap + safety gate) and write the tables.
