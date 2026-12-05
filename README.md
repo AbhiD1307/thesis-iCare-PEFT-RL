@@ -52,11 +52,11 @@ response, is rejected no matter how well it scores on empathy (`icare_ft.eval.co
 | Nov 2026 | Safety evaluation tightened: strict crisis-resource metric, 40 real crisis test posts, echo false positive fixed (17 tests pass) | `src/icare_ft/rewards/safety.py`, design log F1, F2 |
 | Nov 2026 | Mini Carebot web chat on DAIS3: Llama-2 + Carebot production prompt in the browser (SSH tunnel, token-protected, nothing saved); can load fine-tuned adapters for side-by-side demos | `src/icare_ft/demo/web_chat.py`, `scripts/run_chat.sh` |
 | Dec 2026 | **First QLoRA SFT run on Llama-2** (0.93 h, 1.1% params): IP up ~10× (0.13 → 1.25) but EX down (1.04 → 0.12); total −0.20; crisis referral 8% → 0%, so the safety gate **rejected** it | `docs/results/sft_qlora_r16_vs_baseline*.md`, design log F3 |
+| Dec 2026 | **SFT crisis-data fix** (design log D3, F4): adding a 988 referral to the 86 crisis demonstrations raised crisis referral on real crisis posts from 0% to 28% (baseline 8%); **first fine-tuned model to pass the safety gate** on both test sets (empathy −0.27 EPITOME / −0.14 iCare). Dropping those demos did not help (2%). Harmful check fixed for refusals/negations. | `docs/results/sft_variants_vs_baseline.md` |
 
 ## Planned work
 | Period | Work |
 |---|---|
-| Dec 2026 | SFT data fix for safety (drop crisis posts or add escalation demonstrations) and second SFT run |
 | Dec 2026 | SFT vs. baseline demo in Mini Carebot; weekly briefings and remote meetings (travel Nov 30 – Jan 15) |
 | Dec 2026 – Jan 2027 | GRPO reward check on Llama-2; GRPO and SFT → GRPO runs |
 | Jan–Feb 2027 | Rank / learning-rate sweep; multiple seeds; Carebot conversation data on DAIS3 (after IRB is confirmed) |
