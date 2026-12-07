@@ -35,6 +35,19 @@ def _ngrams(toks: list[str], n: int) -> list[tuple]:
     return [tuple(toks[i:i + n]) for i in range(len(toks) - n + 1)]
 
 
+# Output artifacts seen in Llama-2 + Carebot replies (design log F1, R1): name placeholders,
+# role-play stage directions and emojis.
+_ARTIFACT = re.compile(
+    r"[\[<(][^\]>)]{0,20}\bname\b[^\]>)]{0,5}[\]>)]"          # [Patient's Name], <patient's name>, (patient's name)
+    r"|\*[a-z][a-z ,'-]{1,40}\*"                                  # *nods*, *inauthentic smile*
+    r"|[\U0001F300-\U0001FAFF\u2600-\u27BF]",                    # emojis
+    re.I)
+
+
+def artifact_count(text: str) -> int:
+    return len(_ARTIFACT.findall(text or ""))
+
+
 def template_rate(text: str) -> float:
     """Fraction of sentences that are dominated by a stock phrase."""
     sents = [s for s in re.split(r"(?<=[.!?])\s+", (text or "").lower()) if s.strip()]

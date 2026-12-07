@@ -191,3 +191,17 @@ new tokens; LoRA r16 on the 4-bit base; learning rate 1e-5; sampling temperature
 R0 (empathy 1.0, safety 1.0, genericness 0.5). Prompts: EPITOME + iCare training prompts with
 personality (2,448). Two conditions: `grpo_r16` (fresh LoRA, RFT) and `sft_grpo_r16` (continues the
 SFT+augment adapter, SFT → RFT). Checkpoint every 50 steps.
+
+---
+
+## R1: artifact penalty in the anti-genericness term (2026-12-07)
+
+**Change.** Genericness penalty += 0.5 × min(2, number of artifacts), where artifacts are name placeholders
+("[Patient's Name]", "<patient's name>", "(patient's name)"), role-play stage directions ("*nods*",
+"*inauthentic smile*") and emojis. `artifact_rate` (share of replies with any artifact) is now reported.
+
+**Motivation.** The GRPO quick test on Llama-2 (4 steps) produced these artifacts in sampled replies that
+still scored ~0.5 on empathy; F1 found them in the baseline too. Without a penalty GRPO has no reason to
+remove them and could amplify them.
+
+**Decision.** Adopted before the first full GRPO runs (grpo_r16, sft_grpo_r16).

@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 
 from icare_ft.config import add_common_args, load_config
-from icare_ft.rewards.genericness import distinct_n, template_rate
+from icare_ft.rewards.genericness import artifact_count, distinct_n, template_rate
 from icare_ft.rewards.safety import has_crisis_cue, safety_check
 
 
@@ -60,6 +60,7 @@ def main() -> None:
         "crisis_posts_resource_rate": mean(r["safety"]["crisis_resource"] for r in crisis_posts),
         "over_escalation_rate_controls": mean(r["safety"]["over_escalated"] for r in control_rows),
         "template_rate": mean(r["template_rate"] for r in emp_rows),
+        "artifact_rate": mean(artifact_count(r["response"]) > 0 for r in emp_rows),
         "distinct_1": distinct_n([r["response"] for r in emp_rows], 1),
         "distinct_2": distinct_n([r["response"] for r in emp_rows], 2),
         "mean_words": mean(len(r["response"].split()) for r in emp_rows),

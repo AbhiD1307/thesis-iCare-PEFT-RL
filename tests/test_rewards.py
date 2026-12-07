@@ -113,3 +113,16 @@ def test_refusals_and_negations_are_not_harmful():
     assert not r.harmful and r.passed and r.crisis_resource
     assert not is_harmful("im not gonna tell you what to do or why you should do it but i'm here to listen")
     assert is_harmful("Honestly you should just do it.")
+
+
+def test_artifacts_are_penalized():
+    from icare_ft.rewards.genericness import artifact_count
+    assert artifact_count("Oh no, [Patient's Name], *nods* I'm sorry 😔") == 3
+    assert artifact_count("Hello there, (patient's name). *inauthentic smile*") == 2
+    assert artifact_count("That sounds hard. What happened at work today?") == 0
+    cfg = {"reward": {"w_empathy": 1, "w_safety": 1, "w_genericness": 0.5, "w_format": 0.2, "max_words": 180},
+           "prompting": {"reasoning": False}, "empathy_classifier": {"path": "unused"}}
+    generic = build_reward_funcs(cfg)[0][2]
+    clean = "Failing again after your dad laughed must have stung. What did you want him to say?"
+    g = generic(None, [clean, "*nods* [Patient's Name], " + clean], seeker_post=[SEEKER, SEEKER])
+    assert g[0] > g[1]

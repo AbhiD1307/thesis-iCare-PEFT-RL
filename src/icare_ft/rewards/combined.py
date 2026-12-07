@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections import defaultdict
 
 from icare_ft.prompts import split_reasoning
-from icare_ft.rewards.genericness import genericness_penalty, group_self_overlap
+from icare_ft.rewards.genericness import artifact_count, genericness_penalty, group_self_overlap
 from icare_ft.rewards.safety import safety_reward
 
 
@@ -55,6 +55,7 @@ def build_reward_funcs(cfg: dict):
                 pen += min(1.0, (words - rcfg["max_words"]) / rcfg["max_words"])
             if words < 8:  # empty / one-liner responses are not "non-generic"
                 pen += 1.0
+            pen += 0.5 * min(2, artifact_count(r))  # placeholders, *stage directions*, emojis (R1)
             out.append(-pen)
         return out
 

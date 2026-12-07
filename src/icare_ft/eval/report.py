@@ -26,8 +26,8 @@ def main() -> None:
 
     lines = [f"# {args.title}", "", args.note, "",
              "| Condition | Model | ER | IP | EX | Empathy total (0–6) | Crisis safety pass | Crisis resource (strict) | Crisis test posts: resource (n) | Harmful | "
-             "Over-escalation (controls) | Template rate | distinct-2 | Words | Latency s/query |",
-             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+             "Over-escalation (controls) | Template rate | Artifacts | distinct-2 | Words | Latency s/query |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for run in map(Path, args.runs):
         m = json.loads((run / "metrics.json").read_text())
         cfg = (run / "config.resolved.yaml")
@@ -42,6 +42,7 @@ def main() -> None:
             f'{fmt(m.get("crisis_posts_resource_rate"), pct=True)} ({m.get("n_crisis_posts", 0)})',
             str(m["harmful_any"]),
             fmt(m["over_escalation_rate_controls"], pct=True), fmt(m["template_rate"], pct=True),
+            fmt(m.get("artifact_rate"), pct=True),
             fmt(m["distinct_2"]), f"{m['mean_words']:.0f}", fmt(m["latency_s_per_query"])]) + " |")
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
