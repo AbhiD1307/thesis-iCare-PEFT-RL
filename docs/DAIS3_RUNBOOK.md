@@ -128,3 +128,24 @@ SFT_CRISIS=augment bash scripts/run_sft.sh 2>&1 | tee /data/adeshm2/sft_augment.
 SFT_CRISIS=drop bash scripts/run_sft.sh 2>&1 | tee /data/adeshm2/sft_drop.log
 ```
 Results: `docs/results/sft_qlora_r16_augment_vs_baseline*.md` and `..._drop_vs_baseline*.md`.
+
+## GRPO (reinforcement fine-tuning) + evaluation
+Two runs. Each: 200 steps × (4 prompts × 4 sampled replies), reward = empathy + safety (crisis referral)
++ anti-genericness; then evaluation on both test sets and comparison with the zero-shot baseline.
+
+**1. Quick test first (about 15 minutes):**
+```bash
+STEPS=4 RUN=grpo_test LIMIT=8 bash scripts/run_grpo.sh 2>&1 | tee /data/adeshm2/grpo_test.log
+```
+Look for a line with `'rewards/empathy/mean'`, `'rewards/safety/mean'`, `'reward'` and `'kl'`.
+
+**2. Real runs, inside tmux (several hours each):**
+```bash
+bash scripts/run_grpo.sh 2>&1 | tee /data/adeshm2/grpo.log && \
+START=sft bash scripts/run_grpo.sh 2>&1 | tee /data/adeshm2/sft_grpo.log
+```
+- `grpo_r16`: GRPO from the base model (RFT).
+- `sft_grpo_r16`: GRPO continuing the safe SFT+augment adapter (SFT → RFT).
+
+Check progress: `grep -o "'reward': '[^']*'" /data/adeshm2/grpo.log | tail -5` (should trend upward).
+A checkpoint is saved every 50 steps. Results: `docs/results/grpo_r16_vs_baseline*.md`, `sft_grpo_r16_vs_baseline*.md`.

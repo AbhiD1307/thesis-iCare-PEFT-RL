@@ -35,6 +35,9 @@ def main() -> None:
 
     init_adapter = cfg.get("init_adapter")
     model, tok = load_model_and_tokenizer(cfg["model"], adapter=init_adapter, for_training=bool(init_adapter))
+    if init_adapter and best_device() == "cuda":
+        # Continuing an existing LoRA on a (4-bit) base with gradient checkpointing needs input grads.
+        model.enable_input_require_grads()
 
     ds = load_dataset("json", data_files=str(Path(cfg["data"]["processed_dir"]) / "prompts_train.jsonl"))["train"]
     ds = ds.map(lambda r: {"prompt": build_messages(r["seeker_post"], p["mode"], p["bot"], p.get("reasoning", False),
@@ -56,7 +59,10 @@ def main() -> None:
         temperature=cfg["generation"]["temperature"],
         logging_steps=t["logging_steps"],
         log_completions=True,
-        save_strategy="no",
+        # Long runs on the 1080 Ti: keep one recent checkpoint so a crash loses little.
+        save_strategy="steps" if t["max_steps"] > 0 else "no",
+        save_steps=t.get("save_steps", 50),
+        save_total_limit=1,
         **mixed_precision_flags(),
         gradient_checkpointing=best_device() == "cuda",
         report_to=cfg["tracking"]["report_to"],
