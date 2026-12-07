@@ -10,6 +10,7 @@ cd "$(dirname "$0")/.."
 LOCAL_LLAMA=/data/adeshm2/models/Llama-2-7b-chat-hf
 MODEL=${MODEL:-$LOCAL_LLAMA}; [ -d "$MODEL" ] && export HF_HUB_OFFLINE=1
 export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0}
+export PYTORCH_CUDA_ALLOC_CONF=${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}
 QUANT=${QUANT:-true}; STEPS=${STEPS:-200}; START=${START:-base}
 LR=${LR:-1.0e-5}; TEMP=${TEMP:-1.0}
 SFT_ADAPTER=${SFT_ADAPTER:-outputs/sft_qlora_r16_augment/adapter}
@@ -23,6 +24,7 @@ python -m icare_ft.data.epitome --config configs/base.yaml > /dev/null
 python -m icare_ft.data.icare --config configs/base.yaml > /dev/null
 
 # Each optimizer step: 4 prompts x 4 sampled replies (group size 4), up to 160 new tokens per reply.
+# Replies are generated 4 at a time (one prompt's group per micro-batch) to fit 11 GB.
 if [ ! -f outputs/$RUN/adapter/adapter_config.json ]; then
   python -m icare_ft.train.grpo --config configs/grpo.yaml --set model.name_or_path=$MODEL model.load_in_4bit=$QUANT \
       run_name=$RUN data.processed_dir=data/processed/icare $INIT \

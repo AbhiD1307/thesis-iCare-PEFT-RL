@@ -52,6 +52,9 @@ def main() -> None:
         per_device_train_batch_size=t["batch_size"],
         gradient_accumulation_steps=t["grad_accum"],
         num_generations=t["num_generations"],
+        # Rollouts are generated per micro-batch (default) instead of for all gradient-accumulation steps
+        # at once: 16 sampled replies in one fp32 batch do not fit an 11 GB GTX 1080 Ti.
+        steps_per_generation=t.get("steps_per_generation", 1),
         max_completion_length=t["max_completion_length"],
         beta=t["beta"],
         loss_type=t.get("loss_type", "grpo"),  # pin explicitly: TRL's default changed to "dapo"
