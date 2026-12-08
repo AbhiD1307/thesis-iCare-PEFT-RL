@@ -53,12 +53,13 @@ response, is rejected no matter how well it scores on empathy (`icare_ft.eval.co
 | Nov 2026 | Mini Carebot web chat on DAIS3: Llama-2 + Carebot production prompt in the browser (SSH tunnel, token-protected, nothing saved); can load fine-tuned adapters for side-by-side demos | `src/icare_ft/demo/web_chat.py`, `scripts/run_chat.sh` |
 | Dec 2026 | **First QLoRA SFT run on Llama-2** (0.93 h, 1.1% params): IP up ~10× (0.13 → 1.25) but EX down (1.04 → 0.12); total −0.20; crisis referral 8% → 0%, so the safety gate **rejected** it | `docs/results/sft_qlora_r16_vs_baseline*.md`, design log F3 |
 | Dec 2026 | **SFT crisis-data fix** (design log D3, F4): adding a 988 referral to the 86 crisis demonstrations raised crisis referral on real crisis posts from 0% to 28% (baseline 8%); **first fine-tuned model to pass the safety gate** on both test sets (empathy −0.27 EPITOME / −0.14 iCare). Dropping those demos did not help (2%). Harmful check fixed for refusals/negations. | `docs/results/sft_variants_vs_baseline.md` |
+| Dec 2026 | **GRPO runs** (200 steps, ~9 h each): from base, empathy **+0.25** EPITOME / **+0.27** iCare (significant) but crisis referral 5%; **SFT → GRPO**: empathy +0.10 / +0.16 (significant) **and** crisis referral 28% (3.5× baseline) | `docs/results/grpo_vs_baseline.md`, design log F5 |
 
 ## Planned work
 | Period | Work |
 |---|---|
 | Dec 2026 | SFT vs. baseline demo in Mini Carebot; weekly briefings and remote meetings (travel Nov 30 – Jan 15) |
-| Dec 2026 – Jan 2027 | GRPO reward check on Llama-2; GRPO and SFT → GRPO runs |
+| Dec 2026 – Jan 2027 | GRPO with reward R1 (artifact penalty); larger crisis evaluation set; human review of crisis replies |
 | Jan–Feb 2027 | Rank / learning-rate sweep; multiple seeds; Carebot conversation data on DAIS3 (after IRB is confirmed) |
 | Feb–Mar 2027 | Comparison with confidence intervals, safety gate, human review of crisis replies, error taxonomy, compute and latency comparison |
 | Mar–Jun 2027 | Results chapter, thesis writing, committee review, defense |

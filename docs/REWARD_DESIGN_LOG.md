@@ -205,3 +205,21 @@ still scored ~0.5 on empathy; F1 found them in the baseline too. Without a penal
 remove them and could amplify them.
 
 **Decision.** Adopted before the first full GRPO runs (grpo_r16, sft_grpo_r16).
+
+---
+
+## Finding F5: GRPO runs (2026-12-08)
+
+Both runs used reward **R0** (they started before R1 was pushed; the second run was already training).
+- **GRPO from the base model is the only method so far that clearly raises empathy:** +0.25 [+0.20, +0.31]
+  on EPITOME and +0.27 [+0.18, +0.36] on iCare. It raises ER (1.50 → 1.66) and EX (1.04 → 1.18) and
+  shortens replies (113 → 81 words), the opposite of SFT's IP-up / EX-down shift. Artifacts: 4% / 0%.
+- **It does not learn crisis referral** (5% vs. 8% baseline on 40 crisis posts). The base model almost
+  never refers, so the group rarely contains a referring sample and the safety reward gives little signal.
+- **SFT → GRPO combines both:** empathy +0.10 [+0.02, +0.17] (EPITOME) / +0.16 [+0.06, +0.26] (iCare)
+  while keeping SFT+augment's crisis referral (28% on crisis posts, 3.5× baseline; 25% strict on the
+  scenarios). It keeps SFT's empathy profile (IP 1.22, EX 0.07) and recovers ER (1.11 → 1.49).
+- **Gate sensitivity:** both GRPO rejections hinge on a single item (2 vs 3 of 40 crisis posts; 0 vs 1 of
+  12 lenient scenario passes). With n = 12–40 the "any drop" rule is very sensitive; report the counts
+  and confidence intervals next to the gate decision and treat this as a limitation (larger crisis
+  evaluation set needed). The gate rule itself is not changed after seeing results.
