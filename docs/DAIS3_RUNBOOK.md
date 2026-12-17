@@ -42,10 +42,13 @@ source /data/adeshm2/env.sh
 ```bash
 cd /data/adeshm2/thesis-peft-rl
 ```
+Check that this checkout uses [AbhiD1307/thesis-iCare-PEFT-RL](https://github.com/AbhiD1307/thesis-iCare-PEFT-RL)
+as `origin` before updating it. Use a separate checkout if an older DAIS3 directory belongs
+to another repository.
 ```bash
-git pull
+git remote -v
+git pull --ff-only origin main
 ```
-(Username `AbhiD1307`, password = your GitHub token. This pulls the iCare repo branch `abhishek/thesis-peft-rl`.)
 ```bash
 bash scripts/run_official_baseline.sh 2>&1 | tee /data/adeshm2/baseline.log
 ```
@@ -80,25 +83,27 @@ Send that table to Claude (public EPITOME data only, safe to share).
 | `no sessions` on `tmux attach` | Nothing running; start again from step 3 |
 | `Connection timed out` on ssh | Turn on Husky OnNet (VPN) |
 
-## Mini Carebot web chat (demo)
-Chat with Llama-2 + Carebot's production prompt in your browser. Research demo only; nothing is saved.
+## Mini Carebot web chat and matched comparison
 
-**On DAIS3** (inside tmux so it keeps running):
+Use the [demo guide](MINI_CAREBOT.md) for the laptop replay and the DAIS3 comparison.
+On DAIS3, from a checkout that includes the updated demo, run:
+
 ```bash
 source /data/adeshm2/env.sh
 cd /data/adeshm2/thesis-peft-rl
-bash scripts/run_chat.sh
+bash scripts/run_chat.sh --adapter outputs/sft_qlora_r16_augment/adapter
 ```
-Wait for `Mini Carebot ready`, then copy the `http://localhost:7860/?token=...` line.
 
-**On your Mac**, in a second Terminal window (keep it open; it shows no output):
+On the laptop, keep a second terminal open with the SSH tunnel:
+
 ```bash
-ssh -N -L 7860:localhost:7860 adeshm2@dais3.uwb.edu
+ssh -N -L 7860:127.0.0.1:7860 adeshm2@dais3.uwb.edu
 ```
-Open the copied `http://localhost:7860/?token=...` link in your browser.
 
-Chat with a fine-tuned model later: `bash scripts/run_chat.sh --adapter outputs/<run>/adapter`.
-Stop: Ctrl + C in the DAIS3 window. The chat uses GPU 1, so GPU 0 stays free for experiments.
+Open the private link printed by the DAIS3 process. Use a fictional example, check that
+**SFT augment** is shown, and select **Compare replies**. The server runs the two conditions
+sequentially on one GPU (default GPU 1). Omit `--adapter` for baseline chat alone.
+Stop both commands with Ctrl+C. Keep the token, prompts, replies and adapters private.
 
 ## First QLoRA SFT run (+ evaluation against the baseline)
 One command does everything: data → QLoRA training → evaluation on the EPITOME and iCare test sets →
@@ -108,7 +113,7 @@ comparison with the official baseline (confidence intervals + safety gate). Resu
 tmux new -s sft
 source /data/adeshm2/env.sh
 cd /data/adeshm2/thesis-peft-rl
-git checkout -- docs/results && git pull
+git pull --ff-only origin main
 bash scripts/run_sft.sh 2>&1 | tee /data/adeshm2/sft.log
 ```
 Leave it running: Ctrl + B, then D. Check later: `tail -5 /data/adeshm2/sft.log` or `tmux attach -t sft`.

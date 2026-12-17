@@ -2,13 +2,20 @@ PY := PYTHONPATH=src .venv/bin/python
 MODEL ?=                      # e.g. make baseline MODEL=meta-llama/Llama-2-7b-chat-hf
 SET := $(if $(strip $(MODEL)),model.name_or_path=$(strip $(MODEL)),)
 
-.PHONY: setup test data classifier baseline sft grpo sft-grpo eval-sft eval-grpo compare smoke
+.PHONY: setup test data classifier baseline sft grpo sft-grpo eval-sft eval-grpo compare smoke demo demo-export
 
 setup:
 	python3 -m venv .venv && $(PY) -m pip install -U pip && $(PY) -m pip install -e ".[dev]"
 
 test:
 	$(PY) -m pytest -q
+
+# These laptop targets use cached Qwen weights and the public-data smoke adapter.
+demo:
+	bash scripts/run_chat.sh --local --adapter outputs/smoke_sft/adapter
+
+demo-export:
+	HF_HUB_OFFLINE=1 OMP_NUM_THREADS=4 $(PY) -m icare_ft.demo.replay
 
 data:
 	$(PY) -m icare_ft.data.epitome --config configs/base.yaml

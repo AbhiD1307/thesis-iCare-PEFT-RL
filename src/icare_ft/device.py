@@ -89,7 +89,7 @@ def load_model_and_tokenizer(model_cfg: dict, adapter: str | None = None, for_tr
 
         model = PeftModel.from_pretrained(model, adapter, is_trainable=for_training)
     if "device_map" not in kwargs:
-        model.to(best_device())
+        model.to(model_cfg.get("device") or best_device())
     return model, tok
 
 
